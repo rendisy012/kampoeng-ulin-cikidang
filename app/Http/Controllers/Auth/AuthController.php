@@ -8,6 +8,10 @@ use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Str;
+use Illuminate\Contracts\Auth\PasswordBroker;
 
 class AuthController extends Controller
 {
@@ -17,6 +21,47 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function sendResetLinkEmail(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        // Mengirim email reset password asli lewat Laravel Broker
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('status', __($status))
+            : back()->withErrors(['email' => __($status)]);
+    }
+
+    // 🌟 Proses Eksekusi Reset Password Baru
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password)
+                ])->setRememberToken(Str::random(60));
+
+                $user->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        // Menggunakan perbandingan string langsung agar bebas dari error Intelephense
+        return $status === 'passwords.reset'
+            ? redirect()->route('login')->with('status', __($status))
+            : back()->withErrors(['email' => [__($status)]]);
+    }
     // Proses Login & Redirect Berdasarkan Role
     public function login(Request $request)
     {
@@ -57,7 +102,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-   // Proses Register User Baru
+    // Proses Register User Baru
     public function register(Request $request)
     {
         $request->validate([

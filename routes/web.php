@@ -51,7 +51,7 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| 2. AUTENTIKASI (LOGIN & REGISTER)
+| 2. AUTENTIKASI (LOGIN, REGISTER & FORGOT PASSWORD)
 |--------------------------------------------------------------------------
 */
 Route::middleware('guest')->group(function () {
@@ -59,6 +59,21 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Rute Lupa Password
+    Route::get('/forgot-password', function () {
+        return view('auth.forgot-password');
+    })->name('password.request');
+
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+
+    // 1. Form Tampilan Reset Password (diakses dari link email)
+    Route::get('/reset-password/{token}', function ($token) {
+        return view('auth.reset-password', ['token' => $token]);
+    })->name('password.reset');
+
+    // 2. Proses Update Password Baru di Database
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
