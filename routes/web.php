@@ -9,9 +9,12 @@ use App\Http\Controllers\adminweb\AdminWebCmsController;
 use App\Http\Controllers\adminresto\DashboardController as AdminRestoDashboard;
 use App\Http\Controllers\adminresto\MenuController as AdminRestoMenu;
 use App\Http\Controllers\adminresto\RestoSettingController;
-use App\Http\Controllers\user\ProfileController;
 use App\Http\Controllers\Public\RestaurantPublicController;
 use App\Http\Controllers\Public\VillaPublicController;
+
+// Controller User/tamu
+use App\Http\Controllers\user\ProfileController;
+use App\Http\Controllers\user\UserReviewController;
 
 // Controller Admin Villa
 use App\Http\Controllers\adminvilla\DashboardController;
@@ -91,6 +94,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('password.update');
         Route::get('/reservasi/{id}/invoice', [ProfileController::class, 'downloadInvoice'])->name('reservasi.invoice');
+        // Rute untuk Menyimpan Ulasan (Review) Pengguna
+        Route::post('/review', [UserReviewController::class, 'store'])->name('review.store');
     });
 
     // B. Panel Admin Web (Termasuk CMS Beranda / Home)

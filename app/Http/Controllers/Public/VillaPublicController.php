@@ -48,10 +48,11 @@ class VillaPublicController extends Controller
         return view('public.villatamu', compact('villas', 'facilities', 'addons', 'checkIn', 'checkOut')); 
     }
 
-    // Menampilkan detail satu villa tertentu beserta tanggal yang sudah dibooking
+    // Menampilkan detail satu villa tertentu beserta tanggal yang sudah dibooking dan ulasan pengguna
     public function show($id)
     {
-        $villa = Villa::findOrFail($id);
+        // 🌟 Diperbarui: Memuat relasi reviews beserta data user-nya untuk ditampilkan di detail villa
+        $villa = Villa::with('reviews.user')->findOrFail($id);
         $addons = Addon::latest()->get(); // 🌟 Tambahan: Mengambil data paket/add-on untuk halaman detail villa
 
         // Ambil semua reservasi yang aktif (pending / confirmed) untuk villa ini

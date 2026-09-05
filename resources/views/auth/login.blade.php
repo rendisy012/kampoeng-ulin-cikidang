@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - Kampoeng Ulin Cikidang</title>
+    <title>Masuk & Daftar - Kampoeng Ulin Cikidang</title>
     
     {{-- CDN Tailwind CSS & Alpine.js --}}
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    {{-- Font Awesome --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     {{-- Google Fonts: Poppins --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,180 +18,220 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        [x-cloak] { display: none !important; }
+
         body {
             font-family: 'Poppins', sans-serif;
-            overflow-x: hidden;
+            background: linear-gradient(to right, #e2e2e2, #c9d6ff);
             margin: 0;
             padding: 0;
-            background-color: #0f172a;
         }
 
-        /* Default Background (Layar HP / Mobile): Memakai 3.jpg */
-        .full-bg-image {
-            background-image: url('{{ asset("images/1.jpg") }}');
-            background-size: 100% 100%;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
-        /* Responsive Background (Layar Tablet/Desktop >= 768px): Memakai 1.jpg */
-        @media (min-width: 768px) {
-            .full-bg-image {
-                background-image: url('{{ asset("images/1.jpg") }}');
-            }
-        }
-
-        /* Gradient Overlay Cerah */
-        .bg-overlay {
-            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%);
-        }
-        @media (min-width: 1024px) {
-            .bg-overlay {
-                background: linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 100%);
-            }
-        }
-
-        /* Custom Input Pill-Style */
-        .glass-input-pill {
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: 9999px;
+        .input-box {
+            background-color: #eee;
+            border: none;
             outline: none;
-            color: #ffffff;
+            border-radius: 8px;
+            padding: 10px 15px 10px 40px;
+            font-size: 13px;
+            width: 100%;
             transition: all 0.3s ease;
         }
 
-        .glass-input-pill::placeholder {
-            color: rgba(255, 255, 255, 0.75);
+        .input-box:focus {
+            background-color: #e2e8f0;
+            box-shadow: 0 0 0 2px rgba(81, 45, 168, 0.2);
         }
 
-        .glass-input-pill:focus {
-            background: rgba(0, 0, 0, 0.65);
-            border-color: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-        }
-
-        /* Tombol Utama Hijau Gradien */
-        .glass-btn-pill {
-            background: linear-gradient(135deg, #84cc16, #3f6212);
-            border-radius: 9999px;
-            color: #ffffff;
-            font-weight: 600;
+        .social-icon {
+            border: 1px solid #ccc;
+            border-radius: 20%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 3px;
+            width: 35px;
+            height: 35px;
+            color: #333;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
 
-        .glass-btn-pill:hover {
-            opacity: 0.95;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(132, 204, 22, 0.4);
+        .social-icon:hover {
+            background-color: #512da8;
+            color: #fff;
+            border-color: #512da8;
+        }
+
+        /* Border radius melengkung pada Overlay Panel (Desktop & Mobile) */
+        @media (min-width: 768px) {
+            .overlay-panel-left { border-radius: 0 150px 150px 0; }
+            .overlay-panel-right { border-radius: 150px 0 0 150px; }
+        }
+        @media (max-width: 767px) {
+            .overlay-panel-top { border-radius: 0 0 40px 40px; }
+            .overlay-panel-bottom { border-radius: 40px 40px 0 0; }
         }
     </style>
 </head>
-<body class="min-h-screen w-full flex items-center justify-center p-6 text-white full-bg-image relative">
+<body class="min-h-screen w-full flex items-center justify-center p-4 md:p-8" x-data="{ isRegister: false }">
 
-    {{-- DARK OVERLAY --}}
-    <div class="absolute inset-0 bg-overlay z-0"></div>
+    {{-- KONTAINER UTAMA CARD --}}
+    <div class="relative w-full max-w-[850px] h-[620px] md:h-auto md:min-h-[520px] bg-white rounded-[25px] md:rounded-[30px] shadow-2xl overflow-hidden flex flex-col md:flex-row">
 
-    {{-- CONTAINER UTAMA --}}
-    <div class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center my-auto">
+        {{-- FORM LOGIN --}}
+        <div class="w-full h-[66.66%] md:h-full md:w-1/2 p-6 md:p-10 flex flex-col justify-center items-center text-center z-10 
+                    transition-all duration-700 ease-in-out"
+             :class="isRegister 
+                ? 'opacity-0 pointer-events-none translate-y-6 md:translate-y-0 md:-translate-x-6' 
+                : 'opacity-100 pointer-events-auto translate-y-0 md:translate-x-0'">
+            
+            <div class="w-full my-auto flex flex-col justify-center items-center">
+                <h1 class="text-2xl font-bold text-slate-800 mb-4 md:mb-6">Login</h1>
 
-        {{-- KOLOM KIRI: HERO / BRANDING TEXT --}}
-        <div class="space-y-3 sm:space-y-4 text-center lg:text-left max-w-xs sm:max-w-md lg:max-w-lg mx-auto lg:mx-0">
-            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] sm:whitespace-nowrap">
-                Kampoeng Ulin Cikidang
-            </h1>
-            <p class="text-xs sm:text-sm text-white/95 leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)] font-medium">
-                Nikmati keindahan alam dan suasana asri di Kampoeng Ulin Cikidang. Rasakan kenyamanan beristirahat dan jelajahi momen terbaik Anda bersama kami.
-            </p>
-        </div>
-
-        {{-- KOLOM KANAN: FORM LOGIN --}}
-        <div class="w-full max-w-[320px] sm:max-w-md mx-auto p-2">
-
-            {{-- JUDUL FORM --}}
-            <div class="mb-5 sm:mb-8 text-center">
-                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-1 sm:mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Masuk</h2>
-                <p class="text-xs text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">Silakan masuk ke akun Anda kembali</p>
-            </div>
-
-            {{-- FORM --}}
-            <form action="{{ route('login') }}" method="POST" class="space-y-4 sm:space-y-5" x-data="{ showPassword: false }">
-                @csrf
-                
-                {{-- INPUT EMAIL DENGAN VALIDASI KETAT --}}
-                <div class="w-full relative flex flex-col">
-                    <input type="email" 
-                           name="email" 
-                           placeholder="Email (contoh: akungoogle123@gmail.com)"
-                           value="{{ old('email') }}"
-                           required 
-                           autofocus
-                           pattern="^[a-zA-Z][a-zA-Z0-9.]*@[a-zA-Z]+\.[a-zA-Z]{2,}$"
-                           title="Email harus valid (contoh: akungoogle@gmail.com). Diawali huruf, tanpa karakter khusus, dan domain valid."
-                           class="glass-input-pill w-full px-5 py-3 sm:py-3.5 text-xs">
-                    @error('email')
-                        <span class="text-red-400 text-[11px] mt-1 ml-3 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{{ $message }}</span>
-                    @enderror
-                </div>
-
-                {{-- INPUT PASSWORD --}}
-                <div class="w-full relative flex items-center">
-                    <span class="absolute left-4 sm:left-5 text-white/80 pointer-events-none">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                    </span>
-                    <input :type="showPassword ? 'text' : 'password'" 
-                           name="password" 
-                           placeholder="Kata Sandi"
-                           required 
-                           class="glass-input-pill w-full pl-10 sm:pl-12 pr-10 py-3 sm:py-3.5 text-xs">
+                <form action="{{ route('login') }}" method="POST" class="w-full space-y-3 md:space-y-4" x-data="{ showPassword: false }">
+                    @csrf
                     
-                    <button type="button" 
-                            @click="showPassword = !showPassword" 
-                            class="absolute right-4 sm:right-5 top-1/2 -translate-y-1/2 text-white/80 hover:text-white focus:outline-none">
-                        <svg x-show="showPassword" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.05 10.05 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                        </svg>
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-user absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input type="email" name="email" placeholder="Username / Email" value="{{ old('email') }}" required autofocus class="input-box">
+                    </div>
+                    @error('email') <span class="text-red-500 text-[10px] block text-left w-full pl-1">{{ $message }}</span> @enderror
+
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-lock absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input :type="showPassword ? 'text' : 'password'" name="password" placeholder="Password" required class="input-box pr-9">
+                        <button type="button" @click="showPassword = !showPassword" class="absolute right-3 text-slate-400 text-xs">
+                            <i class="fa-solid" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-right w-full">
+                        <a href="{{ route('password.request') }}" class="text-[11px] text-slate-500 hover:text-slate-800 hover:underline">
+                            Forgot Password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#512da8] text-white text-xs font-semibold py-3 rounded-lg tracking-wider uppercase hover:bg-[#42228f] transition shadow-md mt-2">
+                        Login
                     </button>
+                </form>
+
+                <div class="mt-4 md:mt-6">
+                    <p class="text-[11px] text-slate-400 mb-2">or login with social platforms</p>
+                    <div class="flex justify-center space-x-1">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-google text-xs"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-github text-xs"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                    </div>
                 </div>
+            </div>
+        </div>
 
-                {{-- BARIS OPSI: INGAT SAYA (KIRI) & LUPA PASSWORD (KANAN) --}}
-                <div class="flex items-center justify-between text-xs px-1 my-3">
-                    <!-- Sebelah Kiri: Ingat Saya -->
-                    <label class="flex items-center space-x-2 cursor-pointer select-none">
-                        <input type="checkbox" name="remember" class="rounded border-white/40 bg-transparent text-lime-600 focus:ring-0 w-3.5 h-3.5">
-                        <span class="text-white/90 text-[11px] sm:text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">Ingat Saya</span>
-                    </label>
+        {{-- FORM REGISTER --}}
+        <div class="w-full h-[66.66%] md:h-full md:w-1/2 p-6 md:p-10 flex flex-col justify-center items-center text-center z-10 
+                    transition-all duration-700 ease-in-out"
+             :class="!isRegister 
+                ? 'opacity-0 pointer-events-none -translate-y-6 md:translate-y-0 md:translate-x-6' 
+                : 'opacity-100 pointer-events-auto translate-y-0 md:translate-x-0'">
+            
+            <div class="w-full my-auto flex flex-col justify-center items-center">
+                <h1 class="text-2xl font-bold text-slate-800 mb-3 md:mb-4">Registration</h1>
 
-                    <!-- Sebelah Kanan: Lupa Kata Sandi (Teks Murni) -->
-                    <a href="{{ route('password.request') }}" class="text-white/80 hover:text-white underline underline-offset-4 transition-colors duration-200 text-[11px] sm:text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                        Lupa Kata Sandi?
-                    </a>
+                <form action="{{ route('register') }}" method="POST" class="w-full space-y-2.5 md:space-y-3" x-data="{ showPassword: false, showConfirm: false }">
+                    @csrf
+                    
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-user absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input type="text" name="name" placeholder="Username" value="{{ old('name') }}" required class="input-box">
+                    </div>
+                    @error('name') <span class="text-red-500 text-[10px] block text-left w-full pl-1">{{ $message }}</span> @enderror
+
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-envelope absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input type="email" name="email" placeholder="Email" value="{{ old('email') }}" required class="input-box">
+                    </div>
+                    @error('email') <span class="text-red-500 text-[10px] block text-left w-full pl-1">{{ $message }}</span> @enderror
+
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-phone absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input type="text" name="phone_number" placeholder="Nomor HP / WA" value="{{ old('phone_number') }}" required class="input-box">
+                    </div>
+                    @error('phone_number') <span class="text-red-500 text-[10px] block text-left w-full pl-1">{{ $message }}</span> @enderror
+
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-lock absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input :type="showPassword ? 'text' : 'password'" name="password" placeholder="Password" required class="input-box pr-9">
+                        <button type="button" @click="showPassword = !showPassword" class="absolute right-3 text-slate-400 text-xs">
+                            <i class="fa-solid" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        </button>
+                    </div>
+
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-lock absolute left-3.5 text-slate-400 text-xs"></i>
+                        <input :type="showConfirm ? 'text' : 'password'" name="password_confirmation" placeholder="Konfirmasi Password" required class="input-box pr-9">
+                        <button type="button" @click="showConfirm = !showConfirm" class="absolute right-3 text-slate-400 text-xs">
+                            <i class="fa-solid" :class="showConfirm ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#512da8] text-white text-xs font-semibold py-3 rounded-lg tracking-wider uppercase hover:bg-[#42228f] transition shadow-md mt-1">
+                        Register
+                    </button>
+                </form>
+
+                <div class="mt-3 md:mt-4">
+                    <p class="text-[11px] text-slate-400 mb-2">or register with social platforms</p>
+                    <div class="flex justify-center space-x-1">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-google text-xs"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-github text-xs"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                    </div>
                 </div>
+            </div>
+        </div>
 
-                {{-- TOMBOL MASUK --}}
-                <button type="submit" class="glass-btn-pill w-full text-xs py-3 sm:py-3.5 tracking-wider uppercase font-bold mt-2">
-                    Masuk
-                </button>
-            </form>
-
-            {{-- FOOTER DAFTAR --}}
-            <div class="mt-6 sm:mt-8 text-center text-xs">
-                <p class="text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                    Belum punya akun? 
-                    <a href="{{ route('register') }}" class="font-semibold text-white hover:underline ml-1">
-                        Daftar
-                    </a>
+        {{-- PANEL SLIDING OVERLAY --}}
+        <div class="absolute w-full md:w-1/2 h-1/3 md:h-full bg-gradient-to-r from-[#5c67f2] to-[#512da8] text-white p-6 md:p-10 flex flex-col justify-center items-center text-center transition-all duration-700 ease-in-out z-20 shadow-2xl"
+             :class="isRegister 
+                ? 'top-0 left-0 md:top-0 md:left-0 overlay-panel-bottom md:overlay-panel-left' 
+                : 'top-[66.66%] left-0 md:top-0 md:left-1/2 overlay-panel-top md:overlay-panel-right'">
+            
+            {{-- Teks dan Tombol saat Register Aktif --}}
+            <div x-show="isRegister" 
+                 x-transition:enter="transition ease-out duration-500 delay-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 class="space-y-2 md:space-y-4 my-auto" x-cloak>
+                <h1 class="text-xl md:text-3xl font-bold tracking-tight">Welcome Back!</h1>
+                <p class="text-[11px] md:text-xs text-white/90 leading-relaxed max-w-[220px] mx-auto">
+                    Already have an account?
                 </p>
+                <button @click="isRegister = false" 
+                        class="border-2 border-white px-6 md:px-8 py-2 md:py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider hover:bg-white hover:text-[#512da8] transition-all duration-300">
+                    Login
+                </button>
+            </div>
+
+            {{-- Teks dan Tombol saat Login Aktif --}}
+            <div x-show="!isRegister" 
+                 x-transition:enter="transition ease-out duration-500 delay-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 class="space-y-2 md:space-y-4 my-auto" x-cloak>
+                <h1 class="text-xl md:text-3xl font-bold tracking-tight">Hello, Welcome!</h1>
+                <p class="text-[11px] md:text-xs text-white/90 leading-relaxed max-w-[220px] mx-auto">
+                    Don't have an account?
+                </p>
+                <button @click="isRegister = true" 
+                        class="border-2 border-white px-6 md:px-8 py-2 md:py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider hover:bg-white hover:text-[#512da8] transition-all duration-300">
+                    Register
+                </button>
             </div>
 
         </div>
+
     </div>
 
 </body>

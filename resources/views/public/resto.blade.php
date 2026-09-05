@@ -25,107 +25,122 @@
     }
     </script>
     
-    <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+   <style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
 
-        :root {
-            --skeuo-hi: rgba(255, 255, 255, 0.75);
-            --skeuo-lo: rgba(58, 42, 30, 0.45);
-        }
+    :root {
+        --skeuo-hi: rgba(255, 255, 255, 0.75);
+        --skeuo-lo: rgba(58, 42, 30, 0.45);
+    }
 
-        /* BACKGROUND UTAMA: Warm Cream / Warm Oat (#fbf8f3) */
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            background-color: #fbf8f3;
-            background-image: none;
-            color: #1c1917;
-        }
+    /* BACKGROUND UTAMA: Warm Cream / Warm Oat (#fbf8f3) */
+    body { 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        background-color: #fbf8f3;
+        background-image: none;
+        color: #1c1917;
+    }
 
-        .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
-            box-shadow:
-                inset 0 1px 1px var(--skeuo-hi),
-                inset 0 -2px 3px rgba(74, 55, 40, 0.12),
-                0 1px 2px rgba(74, 55, 40, 0.18),
-                0 10px 18px -6px rgba(74, 55, 40, 0.30),
-                0 24px 40px -20px rgba(74, 55, 40, 0.45) !important;
-        }
+    .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+        box-shadow:
+            inset 0 1px 1px var(--skeuo-hi),
+            inset 0 -2px 3px rgba(74, 55, 40, 0.12),
+            0 1px 2px rgba(74, 55, 40, 0.18),
+            0 10px 18px -6px rgba(74, 55, 40, 0.30),
+            0 24px 40px -20px rgba(74, 55, 40, 0.45) !important;
+    }
 
-        .shadow-inner {
-            box-shadow:
-                inset 0 3px 6px rgba(74, 55, 40, 0.25),
-                inset 0 -1px 1px var(--skeuo-hi) !important;
-        }
+    .shadow-inner {
+        box-shadow:
+            inset 0 3px 6px rgba(74, 55, 40, 0.25),
+            inset 0 -1px 1px var(--skeuo-hi) !important;
+    }
 
-        .bg-white {
-            background-image: linear-gradient(180deg, #ffffff 0%, #f3ede7 100%) !important;
-            color: #1c1917 !important;
-        }
+    .bg-white {
+        background-image: linear-gradient(180deg, #ffffff 0%, #f3ede7 100%) !important;
+        color: #1c1917 !important;
+    }
 
-        /* Mini Card untuk Menu */
-        .glass-card-compact {
-            background: #ffffff;
-            box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.9),
-                inset 0 -2px 4px rgba(74, 55, 40, 0.08),
-                0 10px 25px -5px rgba(74, 55, 40, 0.12);
-            border: 1px solid rgba(235, 225, 215, 0.8);
-            color: #1c1917 !important;
-        }
+    /* Mini Card untuk Menu */
+    .glass-card-compact {
+        background: #ffffff;
+        box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.9),
+            inset 0 -2px 4px rgba(74, 55, 40, 0.08),
+            0 10px 25px -5px rgba(74, 55, 40, 0.12);
+        border: 1px solid rgba(235, 225, 215, 0.8);
+        color: #1c1917 !important;
+    }
 
-        a.rounded-full, button.rounded-full {
-            background-blend-mode: overlay;
-            box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.35),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.18),
-                0 6px 14px rgba(74, 55, 40, 0.35);
-            transition: box-shadow .15s ease, transform .15s ease;
-        }
+    /* Styling Standar Tombol Bulat */
+    a.rounded-full, button.rounded-full {
+        background-blend-mode: overlay;
+        box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.35),
+            inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+            0 6px 14px rgba(74, 55, 40, 0.35);
+        transition: box-shadow .15s ease, transform .15s ease;
+    }
 
-        a.rounded-full:active, button.rounded-full:active {
-            transform: translateY(1px);
-            box-shadow:
-                inset 0 2px 5px rgba(0, 0, 0, 0.3),
-                inset 0 -1px 1px rgba(255, 255, 255, 0.15);
-        }
+    a.rounded-full:active, button.rounded-full:active {
+        transform: translateY(1px);
+        box-shadow:
+            inset 0 2px 5px rgba(0, 0, 0, 0.3),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.15);
+    }
 
-        h1, h2, h3, h4, .font-display {
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 4px rgba(58, 42, 30, 0.12);
-        }
+    /* KHUSUS TOMBOL / BUTTON PADA CARD MENU MAKANAN (Hijau Stabilo) */
+    .glass-card-compact button, 
+    .glass-card-compact a,
+    .glass-card-compact .btn-detail {
+        background: linear-gradient(180deg, #84cc16 0%, #65a30d 100%) !important;
+        color: #ffffff !important;
+        box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.4),
+            inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+            0 6px 14px rgba(101, 163, 13, 0.35) !important;
+    }
 
-        /* Motif Dekoratif / Pattern untuk Card Paket Spesial */
-        .card-pattern-dots {
-            background-image: radial-gradient(rgba(255, 255, 255, 0.2) 2px, transparent 2px);
-            background-size: 16px 16px;
-        }
+    h1, h2, h3, h4, .font-display {
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 4px rgba(58, 42, 30, 0.12);
+    }
 
-        /* Animasi Daun Melayang Halus */
-        @keyframes leafFloat1 {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(12deg); }
-        }
+    /* Motif Dekoratif / Pattern untuk Card Paket Spesial */
+    .card-pattern-dots {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.2) 2px, transparent 2px);
+        background-size: 16px 16px;
+    }
 
-        @keyframes leafFloat2 {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(10px) rotate(-14deg); }
-        }
+    /* Animasi Daun Melayang Halus */
+    @keyframes leafFloat1 {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-10px) rotate(12deg); }
+    }
 
-        @keyframes leafFloat3 {
-            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-            50% { transform: translateY(-6px) rotate(-8deg) scale(1.05); }
-        }
+    @keyframes leafFloat2 {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(10px) rotate(-14deg); }
+    }
 
-        .animate-leaf-1 { animation: leafFloat1 5s ease-in-out infinite; }
-        .animate-leaf-2 { animation: leafFloat2 7s ease-in-out infinite; }
-        .animate-leaf-3 { animation: leafFloat3 6s ease-in-out infinite; }
+    @keyframes leafFloat3 {
+        0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+        50% { transform: translateY(-6px) rotate(-8deg) scale(1.05); }
+    }
 
-        /* Sembunyikan Scrollbar */
-        .scrollbar-none::-webkit-scrollbar { display: none; }
-        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    .animate-leaf-1 { animation: leafFloat1 5s ease-in-out infinite; }
+    .animate-leaf-2 { animation: leafFloat2 7s ease-in-out infinite; }
+    .animate-leaf-3 { animation: leafFloat3 6s ease-in-out infinite; }
 
-        [x-cloak] { display: none !important; }
+    /* Sembunyikan Scrollbar */
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
+    [x-cloak] { display: none !important; }
+
+    /* Mencegah Peringatan Error VS Code untuk View Transitions */
+    @supports (view-transition-name: none) {
         @view-transition {
             navigation: auto;
         }
@@ -146,15 +161,16 @@
         ::view-transition-image-pair(.card-box) {
             border-radius: inherit;
         }
+    }
 
-        @media (prefers-reduced-motion: reduce) {
-            ::view-transition-group(*),
-            ::view-transition-old(*),
-            ::view-transition-new(*) {
-                animation: none !important;
-            }
+    @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+            animation: none !important;
         }
-    </style>
+    }
+</style>
 </head>
 <body class="min-h-screen text-stone-900 bg-[#fbf8f3] relative overflow-x-hidden">
 
@@ -311,15 +327,13 @@
 
             </div>
         </section>
-
-
-        <!-- BANNER PAKET SPESIAL KELUARGA (KEMBALI WARNA-WARNI) -->
+        <!-- BANNER PAKET SPESIAL KELUARGA (DENGAN MOTIF LENGKAP) -->
         <section class="mt-10 sm:mt-14 mb-6 sm:mb-10 relative z-20" x-data="{ 
             cardColors: [
-                'bg-purple-600', 
-                'bg-amber-500', 
-                'bg-rose-600', 
-                'bg-emerald-500'
+                'bg-[#f97316]', 
+                'bg-[#84cc16]', 
+                'bg-[#ef4444]', 
+                'bg-[#06b6d4]'
             ],
             paketList: [
                 @php
@@ -351,21 +365,29 @@
                 <div class="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none pb-6 pt-1 px-1 snap-x">
                     <template x-for="(paket, index) in paketList" :key="index">
                         <a :href="paket.url" 
-                           class="relative rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-6 flex flex-col justify-between w-[250px] sm:w-[280px] lg:w-[290px] h-[240px] sm:h-[280px] shadow-xl overflow-hidden transform hover:scale-[1.02] transition-all duration-300 group cursor-pointer text-white card-pattern-dots snap-start flex-shrink-0"
+                           class="relative rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-6 flex flex-col justify-between w-[250px] sm:w-[280px] lg:w-[290px] h-[240px] sm:h-[280px] shadow-xl overflow-hidden transform hover:scale-[1.02] transition-all duration-300 group cursor-pointer text-white snap-start flex-shrink-0"
                            :class="cardColors[index % cardColors.length]">
                            
-                            <!-- Motif Dekoratif Latar Belakang -->
-                            <div class="absolute -top-8 -left-8 w-28 h-28 rounded-full bg-white/10 pointer-events-none blur-sm"></div>
-                            <div class="absolute bottom-4 right-1/3 w-16 h-16 rounded-full bg-white/10 pointer-events-none"></div>
+                            <!-- Motif Geometris (Lingkaran & Garis Diagonal) -->
+                            <div class="absolute inset-0 pointer-events-none z-0 opacity-20 group-hover:opacity-30 transition-opacity duration-500">
+                                <div class="absolute -top-10 -right-10 w-28 h-28 border-4 border-white/40 rounded-full"></div>
+                                <div class="absolute -top-6 -right-6 w-20 h-20 border-2 border-white/30 rounded-full"></div>
+                                <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 2px, transparent 0, transparent 12px);"></div>
+                            </div>
+
+                            <!-- Wave Pattern (Background Bawah) -->
+                            <svg class="absolute bottom-0 left-0 right-0 w-full h-24 pointer-events-none z-0 opacity-25 group-hover:scale-105 transition-transform duration-700" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                                <path fill="#ffffff" d="M0,192L48,197.3C96,203,192,213,288,192C384,171,480,117,576,112C672,107,768,149,864,176C960,203,1056,213,1152,197.3C1248,181,1344,139,1392,117.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+                            </svg>
 
                             <!-- Teks Kiri Atas -->
-                            <div class="relative z-20 max-w-[55%] space-y-1">
+                            <div class="relative z-20 max-w-[60%] space-y-1">
                                 <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-full inline-block backdrop-blur-xs">Spesial Keluarga</span>
                                 <h4 class="text-lg sm:text-2xl font-black leading-tight drop-shadow-md line-clamp-3" x-text="paket.name"></h4>
                             </div>
 
                             <!-- Gambar Produk Menjulur / Mengambang di Kanan Bawah -->
-                            <div class="absolute -right-8 -bottom-8 w-44 sm:w-56 h-44 sm:h-56 flex items-center justify-center z-10 pointer-events-none group-hover:scale-110 transition duration-500">
+                            <div class="absolute -right-6 -bottom-6 w-44 sm:w-52 h-44 sm:h-52 flex items-center justify-center z-10 pointer-events-none group-hover:scale-110 transition duration-500">
                                 <img :src="paket.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'" 
                                      class="w-full h-full object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.4)] transform rotate-[-8deg]"
                                      alt="Menu Paket" 
@@ -389,199 +411,197 @@
                 </div>
             @endif
         </section>
-
-
         <!-- DAFTAR MENU -->
-        <section id="menu" x-data="{ activeCategory: 'semua' }" class="my-12 sm:my-20 relative z-20">
-            <div class="text-center mb-8 sm:mb-12">
-                <h2 class="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight">Daftar Menu</h2>
-                <p class="text-xs sm:text-sm text-stone-600 font-medium mt-1">Daftar pilihan makanan, minuman, dan paket spesial yang tersedia</p>
+<section id="menu" x-data="{ activeCategory: 'semua' }" class="my-12 sm:my-20 relative z-20">
+    <div class="text-center mb-8 sm:mb-12">
+        <h2 class="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight">Daftar Menu</h2>
+        <p class="text-xs sm:text-sm text-stone-600 font-medium mt-1">Daftar pilihan makanan, minuman, dan paket spesial yang tersedia</p>
 
-                <!-- TOMBOL FILTER KATEGORI -->
-                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-5 px-4 py-2 text-[11px] sm:text-sm font-extrabold tracking-wide">
-                    <button @click="activeCategory = 'semua'" 
+        <!-- TOMBOL FILTER KATEGORI -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-5 px-4 py-2 text-[11px] sm:text-sm font-extrabold tracking-wide">
+            <button @click="activeCategory = 'semua'" 
+                    class="transition relative pb-1 px-3 py-1.5 rounded-full cursor-pointer focus:outline-none shrink-0"
+                    :class="activeCategory === 'semua' ? 'bg-amber-900 text-white font-black shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'">
+                Semua
+            </button>
+
+            <button @click="activeCategory = 'paket'" 
+                    class="transition relative pb-1 px-3 py-1.5 rounded-full cursor-pointer focus:outline-none inline-flex items-center shrink-0"
+                    :class="activeCategory === 'paket' ? 'bg-amber-900 text-white font-black shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'">
+                <span class="bg-amber-500 text-stone-950 text-[6px] px-1 py-0.5 rounded-full uppercase leading-tight font-black shadow-xs mr-1.5">Spesial</span>
+                <span>Paket</span>
+            </button>
+
+            @if(isset($categories) && count($categories) > 0)
+                @foreach($categories as $category)
+                    <button @click="activeCategory = '{{ $category->id }}'" 
                             class="transition relative pb-1 px-3 py-1.5 rounded-full cursor-pointer focus:outline-none shrink-0"
-                            :class="activeCategory === 'semua' ? 'bg-amber-900 text-white font-black shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'">
-                        Semua
+                            :class="activeCategory === '{{ $category->id }}' ? 'bg-amber-900 text-white font-black shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'">
+                        {{ $category->name }}
                     </button>
-
-                    <button @click="activeCategory = 'paket'" 
-                            class="transition relative pb-1 px-3 py-1.5 rounded-full cursor-pointer focus:outline-none inline-flex items-center shrink-0"
-                            :class="activeCategory === 'paket' ? 'bg-amber-900 text-white font-black shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'">
-                        <span class="bg-amber-500 text-stone-950 text-[6px] px-1 py-0.5 rounded-full uppercase leading-tight font-black shadow-xs mr-1.5">Spesial</span>
-                        <span>Paket</span>
-                    </button>
-
-                    @if(isset($categories) && count($categories) > 0)
-                        @foreach($categories as $category)
-                            <button @click="activeCategory = '{{ $category->id }}'" 
-                                    class="transition relative pb-1 px-3 py-1.5 rounded-full cursor-pointer focus:outline-none shrink-0"
-                                    :class="activeCategory === '{{ $category->id }}' ? 'bg-amber-900 text-white font-black shadow-md' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'">
-                                {{ $category->name }}
-                            </button>
-                        @endforeach
-                    @endif
-                </div>
-            </div>
-
-            <!-- GRID MENU: 3 KOLOM DI HP & 4 KOLOM DI DESKTOP -->
-            <div class="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 gap-y-14 sm:gap-y-28 gap-x-2.5 sm:gap-x-6 pt-6 justify-items-center">
-                @forelse($menus as $menu)
-                    @php
-                        $isPaket = (isset($menu->category) && stripos($menu->category->name, 'paket') !== false) || 
-                                 (isset($menu->name) && stripos($menu->name, 'paket') !== false);
-                    @endphp
-
-                    <div x-show="activeCategory === 'semua' || 
-                                 (activeCategory === 'paket' && {{ $isPaket ? 'true' : 'false' }}) || 
-                                 String(activeCategory) === '{{ (string)$menu->resto_category_id }}'"
-                         x-transition:enter="transition ease-out duration-300 transform"
-                         x-transition:enter-start="opacity-0 scale-95"
-                         x-transition:enter-end="opacity-100 scale-100"
-                         class="w-full">
-                        
-                        <a href="{{ route('restoran.show', $menu->id) }}" class="relative group flex flex-col items-center w-full cursor-pointer block"
-                            style="view-transition-name: card-box-{{ $menu->id }}; view-transition-class: card-box;">
-                            
-                            <div class="absolute -top-9 sm:-top-14 left-1/2 -translate-x-1/2 w-24 h-24 sm:w-40 sm:h-40 rounded-full overflow-hidden drop-shadow-xl z-20 group-hover:scale-105 transition duration-300"
-                                 style="view-transition-name: food-img-{{ $menu->id }};">
-                                <img src="{{ $menu->image_url ?? (Str::startsWith($menu->image ?? '', 'http') ? $menu->image : asset('storage/' . ($menu->image ?? ''))) }}" 
-                                     alt="{{ $menu->name }}" 
-                                     class="w-full h-full object-cover rounded-full"
-                                     onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'">
-                            </div>
-
-                            <!-- CARD PRODUK MENU -->
-                            <div class="glass-card-compact rounded-[1.2rem] sm:rounded-[2.2rem] pt-14 sm:pt-28 pb-2.5 px-2 sm:px-4 relative z-10 flex flex-col justify-between w-full max-w-[130px] sm:max-w-[220px] mx-auto shadow-md group-hover:bg-white transition duration-300 min-h-[170px] sm:min-h-[220px]">
-                                <div>
-                                    <div class="flex items-center gap-1 font-black text-[8px] sm:text-[10px] mb-1 flex-wrap">
-                                        @if($isPaket)
-                                            <span class="bg-amber-500 text-stone-950 text-[6px] sm:text-[9px] px-1.5 py-0.2 rounded-full shadow-xs">PAKET</span>
-                                        @endif
-                                        @if($menu->is_promo)
-                                            <span class="bg-rose-500 text-white px-1.5 py-0.5 rounded-full shadow-xs text-[7px] sm:text-[9px]">PROMO</span>
-                                        @endif
-                                        @if($menu->is_new)
-                                            <span class="bg-emerald-500 text-white px-1.5 py-0.5 rounded-full shadow-xs text-[7px] sm:text-[9px]">NEW</span>
-                                        @endif
-                                        @if(!$isPaket && !$menu->is_promo && !$menu->is_new)
-                                            <span class="text-amber-800 font-bold text-[8px] sm:text-[10px]">⭐ Recommended</span>
-                                        @endif
-                                    </div>
-
-                                    <h4 class="font-extrabold text-stone-900 text-[11px] sm:text-sm mb-1 line-clamp-2 min-h-[1.8rem] sm:min-h-[2.5rem]"
-                                        style="view-transition-name: menu-title-{{ $menu->id }};">{{ $menu->name }}</h4>
-                                    
-                                    <p class="text-[9px] sm:text-[11px] text-stone-600 line-clamp-2 leading-tight mb-2 font-medium opacity-90">
-                                        {{ $menu->description ?? 'Sajikan istimewa kaya rasa khas Kampoeng Ulin.' }}
-                                    </p>
-                                </div>
-
-                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1.5 border-t border-stone-900/5 gap-1 sm:gap-0">
-                                    <div>
-                                        @if($menu->is_promo && $menu->promo_price)
-                                            <span class="text-[8px] sm:text-[10px] text-stone-400 line-through block">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
-                                            <p class="text-[10px] sm:text-sm font-black text-rose-600">
-                                                Rp {{ number_format($menu->promo_price, 0, ',', '.') }}
-                                            </p>
-                                        @else
-                                            <p class="text-[10px] sm:text-sm font-black text-stone-900">
-                                                {{ $menu->formatted_price ?? ('Rp ' . number_format($menu->price, 0, ',', '.')) }}
-                                            </p>
-                                        @endif
-                                    </div>
-
-                                    <span class="bg-[#c68b59] group-hover:bg-amber-900 text-white px-2 py-0.5 sm:px-3 sm:py-1 rounded-full font-bold text-[9px] sm:text-xs shadow-sm transition transform group-hover:scale-105 text-center">
-                                        Detail
-                                    </span>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                @empty
-                    <div class="col-span-full text-center py-12">
-                        <p class="text-stone-500 font-bold text-sm">Belum ada menu yang tersedia saat ini.</p>
-                    </div>
-                @endforelse
-            </div>
-        </section>
-
-
-        <!-- SPOTLIGHT / SAJIAN SPESIAL -->
-        <section class="flex flex-row items-center justify-between gap-3 sm:gap-8 my-12 sm:my-20 relative z-30 pt-4">
-            <div class="flex-shrink-0 flex justify-start items-center relative z-40">
-                <div class="w-28 h-28 sm:w-64 sm:h-64 flex items-center justify-center">
-                    <img src="{{ isset($setting->spotlight_image) ? (Str::startsWith($setting->spotlight_image, 'http') ? $setting->spotlight_image : asset('storage/' . $setting->spotlight_image)) : 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80' }}" 
-                         alt="Special Item" 
-                         class="max-w-full max-h-full object-contain filter drop-shadow-xl">
-                </div>
-            </div>
-
-            <div class="flex-1 space-y-2 sm:space-y-4 pl-1 sm:pl-4">
-                <span class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-800 bg-amber-100/90 px-2.5 py-1 rounded-full inline-block shadow-xs">
-                    {{ $setting->spotlight_badge ?? 'Sajikan Spesial' }}
-                </span>
-                <h2 class="text-base sm:text-3xl lg:text-4xl font-black text-stone-900 leading-tight">
-                    {{ $setting->spotlight_title ?? 'Cemilan Khas & Minuman Segar Alam' }}
-                </h2>
-                <p class="text-xs sm:text-sm lg:text-base text-stone-600 leading-relaxed font-medium line-clamp-3 sm:line-clamp-none">
-                    {{ $setting->spotlight_description ?? 'Diolah dari bahan-bahan segar pilihan lokal Cikidang dengan racikan khas.' }}
-                </p>
-            </div>
-        </section>
-
-
-        <!-- FOOTER & SOSIAL MEDIA -->
-        <div class="z-30 relative pt-6 space-y-4 border-t border-black/10">
-            
-            <p class="text-center font-bold text-xs sm:text-sm text-stone-800 max-w-sm mx-auto leading-tight">
-                Cita rasa segar Nusantara khas Kampoeng Ulin Cikidang
-            </p>
-
-            <div class="w-full max-w-xs mx-auto flex justify-center items-center gap-6 text-stone-800 py-2">
-                
-                <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" 
-                   class="p-2 hover:text-emerald-700 transition-transform transform hover:scale-110" title="WhatsApp">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 005.626-1.98l3.124.819-.838-3.041A9 9 0 1012 21z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 8.75c-.25 0-.75.25-.875.875s-.375 1.125.125 1.875c.5 1 1.75 2.875 3.75 3.75 1 .5 1.375.375 1.875.125s.875-.625.875-.875-.25-.625-.625-.75l-1.125-.5c-.25-.125-.5-.125-.625.125l-.375.5c-.125.125-.375.125-.625 0a6.002 6.002 0 01-2.25-2.25c-.125-.25-.125-.5 0-.625l.5-.375c.25-.125.25-.375.125-.625l-.5-1.125c-.125-.375-.375-.375-.625-.375z"/>
-                    </svg>
-                </a>
-
-                <a href="https://www.instagram.com/kampoengulincikidang/" target="_blank" rel="noopener noreferrer" 
-                   class="p-2 hover:text-pink-700 transition-transform transform hover:scale-110" title="Instagram">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
-                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-
-                <a href="https://www.tiktok.com/@kampoengulincikidang" target="_blank" rel="noopener noreferrer" 
-                   class="p-2 hover:text-stone-600 transition-transform transform hover:scale-110" title="TikTok">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12a4 4 0 104 4V4a5 5 0 005 5"/>
-                    </svg>
-                </a>
-
-                <a href="https://www.facebook.com/p/Kampoeng-Ulin-Cikidang-61590404206688/" target="_blank" rel="noopener noreferrer" 
-                   class="p-2 hover:text-blue-700 transition-transform transform hover:scale-110" title="Facebook">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
-                    </svg>
-                </a>
-
-            </div>
-
-            <div class="text-center pt-2">
-                <span class="text-[10px] font-bold text-stone-700 bg-stone-300/60 px-3 py-1 rounded-full border border-stone-400/40">
-                    Created by Kampoeng Ulin
-                </span>
-            </div>
-
+                @endforeach
+            @endif
         </div>
+    </div>
+
+    <!-- GRID MENU: 3 KOLOM DI HP & 4 KOLOM DI DESKTOP -->
+    <div class="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 gap-y-14 sm:gap-y-28 gap-x-2.5 sm:gap-x-6 pt-6 justify-items-center">
+        @forelse($menus as $menu)
+            @php
+                $isPaket = (isset($menu->category) && stripos($menu->category->name, 'paket') !== false) || 
+                           (isset($menu->name) && stripos($menu->name, 'paket') !== false);
+            @endphp
+
+            <div x-show="activeCategory === 'semua' || 
+                         (activeCategory === 'paket' && {{ $isPaket ? 'true' : 'false' }}) || 
+                         String(activeCategory) === '{{ (string)$menu->resto_category_id }}'"
+                 x-transition:enter="transition ease-out duration-300 transform"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 class="w-full">
+                
+                <a href="{{ route('restoran.show', $menu->id) }}" class="relative group flex flex-col items-center w-full cursor-pointer block"
+                    style="view-transition-name: card-box-{{ $menu->id }}; view-transition-class: card-box;">
+                    
+                    <div class="absolute -top-9 sm:-top-14 left-1/2 -translate-x-1/2 w-24 h-24 sm:w-40 sm:h-40 rounded-full overflow-hidden drop-shadow-xl z-20 group-hover:scale-105 transition duration-300"
+                         style="view-transition-name: food-img-{{ $menu->id }};">
+                        <img src="{{ $menu->image_url ?? (Str::startsWith($menu->image ?? '', 'http') ? $menu->image : asset('storage/' . ($menu->image ?? ''))) }}" 
+                             alt="{{ $menu->name }}" 
+                             class="w-full h-full object-cover rounded-full"
+                             onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'">
+                    </div>
+
+                    <!-- CARD PRODUK MENU -->
+                    <div class="glass-card-compact rounded-[1.2rem] sm:rounded-[2.2rem] pt-14 sm:pt-28 pb-2.5 px-2 sm:px-4 relative z-10 flex flex-col justify-between w-full max-w-[130px] sm:max-w-[220px] mx-auto shadow-md group-hover:bg-white transition duration-300 min-h-[170px] sm:min-h-[220px]">
+                        <div>
+                            <div class="flex items-center gap-1 font-black text-[8px] sm:text-[10px] mb-1 flex-wrap">
+                                @if($isPaket)
+                                    <span class="bg-amber-500 text-stone-950 text-[6px] sm:text-[9px] px-1.5 py-0.2 rounded-full shadow-xs">PAKET</span>
+                                @endif
+                                @if($menu->is_promo)
+                                    <span class="bg-rose-500 text-white px-1.5 py-0.5 rounded-full shadow-xs text-[7px] sm:text-[9px]">PROMO</span>
+                                @endif
+                                @if($menu->is_new)
+                                    <span class="bg-emerald-500 text-white px-1.5 py-0.5 rounded-full shadow-xs text-[7px] sm:text-[9px]">NEW</span>
+                                @endif
+                                @if(!$isPaket && !$menu->is_promo && !$menu->is_new)
+                                    <span class="text-amber-800 font-bold text-[8px] sm:text-[10px]">⭐ Recommended</span>
+                                @endif
+                            </div>
+
+                            <h4 class="font-extrabold text-stone-900 text-[11px] sm:text-sm mb-1 line-clamp-2 min-h-[1.8rem] sm:min-h-[2.5rem]"
+                                style="view-transition-name: menu-title-{{ $menu->id }};">{{ $menu->name }}</h4>
+                            
+                            <p class="text-[9px] sm:text-[11px] text-stone-600 line-clamp-2 leading-tight mb-2 font-medium opacity-90">
+                                {{ $menu->description ?? 'Sajikan istimewa kaya rasa khas Kampoeng Ulin.' }}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-1.5 border-t border-stone-900/5 gap-1 sm:gap-0">
+                            <div>
+                                @if($menu->is_promo && $menu->promo_price)
+                                    <span class="text-[8px] sm:text-[10px] text-stone-400 line-through block">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                    <p class="text-[10px] sm:text-sm font-black text-rose-600">
+                                        Rp {{ number_format($menu->promo_price, 0, ',', '.') }}
+                                    </p>
+                                @else
+                                    <p class="text-[10px] sm:text-sm font-black text-stone-900">
+                                        {{ $menu->formatted_price ?? ('Rp ' . number_format($menu->price, 0, ',', '.')) }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            <!-- TOMBOL DETAIL HIJAU -->
+                            <span class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 sm:px-3 sm:py-1 rounded-full font-bold text-[9px] sm:text-xs shadow-sm transition transform group-hover:scale-105 text-center">
+                                Detail
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @empty
+            <div class="col-span-full text-center py-12">
+                <p class="text-stone-500 font-bold text-sm">Belum ada menu yang tersedia saat ini.</p>
+            </div>
+        @endforelse
+    </div>
+</section>
+
+
+<!-- SPOTLIGHT / SAJIAN SPESIAL -->
+<section class="flex flex-row items-center justify-between gap-3 sm:gap-8 my-12 sm:my-20 relative z-30 pt-4">
+    <div class="flex-shrink-0 flex justify-start items-center relative z-40">
+        <div class="w-28 h-28 sm:w-64 sm:h-64 flex items-center justify-center">
+            <img src="{{ isset($setting->spotlight_image) ? (Str::startsWith($setting->spotlight_image, 'http') ? $setting->spotlight_image : asset('storage/' . $setting->spotlight_image)) : 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80' }}" 
+                 alt="Special Item" 
+                 class="max-w-full max-h-full object-contain filter drop-shadow-xl">
+        </div>
+    </div>
+
+    <div class="flex-1 space-y-2 sm:space-y-4 pl-1 sm:pl-4">
+        <!-- BADGE SAJIKAN SPESIAL HIJAU STABILO -->
+        <span class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-lime-950 bg-lime-400 px-2.5 py-1 rounded-full inline-block shadow-xs">
+            {{ $setting->spotlight_badge ?? 'Sajikan Spesial' }}
+        </span>
+        <h2 class="text-base sm:text-3xl lg:text-4xl font-black text-stone-900 leading-tight">
+            {{ $setting->spotlight_title ?? 'Cemilan Khas & Minuman Segar Alam' }}
+        </h2>
+        <p class="text-xs sm:text-sm lg:text-base text-stone-600 leading-relaxed font-medium line-clamp-3 sm:line-clamp-none">
+            {{ $setting->spotlight_description ?? 'Diolah dari bahan-bahan segar pilihan lokal Cikidang dengan racikan khas.' }}
+        </p>
+    </div>
+</section>
+
+
+<!-- FOOTER & SOSIAL MEDIA -->
+<div class="z-30 relative pt-6 space-y-4 border-t border-black/10">
+    
+    <p class="text-center font-bold text-xs sm:text-sm text-stone-800 max-w-sm mx-auto leading-tight">
+        Cita rasa segar Nusantara khas Kampoeng Ulin Cikidang
+    </p>
+
+    <div class="w-full max-w-xs mx-auto flex justify-center items-center gap-6 text-stone-800 py-2">
+        
+        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" 
+           class="p-2 hover:text-emerald-700 transition-transform transform hover:scale-110" title="WhatsApp">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 005.626-1.98l3.124.819-.838-3.041A9 9 0 1012 21z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 8.75c-.25 0-.75.25-.875.875s-.375 1.125.125 1.875c.5 1 1.75 2.875 3.75 3.75 1 .5 1.375.375 1.875.125s.875-.625.875-.875-.25-.625-.625-.75l-1.125-.5c-.25-.125-.5-.125-.625.125l-.375.5c-.125.125-.375.125-.625 0a6.002 6.002 0 01-2.25-2.25c-.125-.25-.125-.5 0-.625l.5-.375c.25-.125.25-.375.125-.625l-.5-1.125c-.125-.375-.375-.375-.625-.375z"/>
+            </svg>
+        </a>
+
+        <a href="https://www.instagram.com/kampoengulincikidang/" target="_blank" rel="noopener noreferrer" 
+           class="p-2 hover:text-pink-700 transition-transform transform hover:scale-110" title="Instagram">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+
+        <a href="https://www.tiktok.com/@kampoengulincikidang" target="_blank" rel="noopener noreferrer" 
+           class="p-2 hover:text-stone-600 transition-transform transform hover:scale-110" title="TikTok">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12a4 4 0 104 4V4a5 5 0 005 5"/>
+            </svg>
+        </a>
+
+        <a href="https://www.facebook.com/p/Kampoeng-Ulin-Cikidang-61590404206688/" target="_blank" rel="noopener noreferrer" 
+           class="p-2 hover:text-blue-700 transition-transform transform hover:scale-110" title="Facebook">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+            </svg>
+        </a>
 
     </div>
+
+    <div class="text-center pt-2">
+        <span class="text-[10px] font-bold text-stone-700 bg-stone-300/60 px-3 py-1 rounded-full border border-stone-400/40">
+            Created by Kampoeng Ulin
+        </span>
+    </div>
+
+</div>
 
 </body>
 </html>
