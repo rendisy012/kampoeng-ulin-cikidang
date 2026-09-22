@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Percayai proxy dari Ngrok / Load Balancer
+        $middleware->trustProxies(at: '*');
+
         // Registrasi alias middleware role
         $middleware->alias([
             'role' => RoleMiddleware::class,

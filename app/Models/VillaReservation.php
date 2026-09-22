@@ -20,8 +20,10 @@ class VillaReservation extends Model
         'total_price',
         'ktp_image',
         'status',
+        'pembatalan',
         'notif', 
         'addons', 
+        'booking_code', // <-- Wajib ditambahkan di sini agar tidak NULL
     ];
 
     protected $casts = [

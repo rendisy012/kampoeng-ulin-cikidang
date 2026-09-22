@@ -8,8 +8,9 @@ use Midtrans\Snap;
 use App\Models\Villa;
 use App\Models\VillaReservation;
 use App\Models\Facility; 
-use App\Models\Addon; // 🌟 Tambahan: Model Addon untuk mengambil data paket dari database
+use App\Models\Addon; 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str; // 🌟 Tambahan: Untuk membuat string acak kode booking
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
@@ -19,19 +20,14 @@ class VillaPublicController extends Controller
     public function index(Request $request)
     {
         $facilities = Facility::latest()->get(); 
-        $addons = Addon::latest()->get(); // 🌟 Tambahan: Mengambil data paket/add-on secara dinamis
+        $addons = Addon::latest()->get();
 
-        // Ambil input tanggal dari form filter kalender
         $checkIn = $request->input('check_in');
         $checkOut = $request->input('check_out');
-
-        // Ambil semua villa terbaru
         $villas = Villa::latest()->get();
 
-        // Jika user melakukan filter tanggal, cek ketersediaan masing-masing villa
         if ($checkIn && $checkOut) {
             foreach ($villas as $villa) {
-                // Cek apakah ada reservasi yang statusnya pending atau confirmed dan tanggalnya bentrok (overlap)
                 $isBooked = VillaReservation::where('villa_id', $villa->id)
                     ->whereIn('status', ['pending', 'confirmed'])
                     ->where(function ($query) use ($checkIn, $checkOut) {
@@ -40,7 +36,6 @@ class VillaPublicController extends Controller
                     })
                     ->exists();
 
-                // Tambahkan atribut dinamis untuk mendeteksi status penuh pada tanggal tersebut
                 $villa->is_booked_on_date = $isBooked;
             }
         }
@@ -51,25 +46,21 @@ class VillaPublicController extends Controller
     // Menampilkan detail satu villa tertentu beserta tanggal yang sudah dibooking dan ulasan pengguna
     public function show($id)
     {
-        // 🌟 Diperbarui: Memuat relasi reviews beserta data user-nya untuk ditampilkan di detail villa
         $villa = Villa::with('reviews.user')->findOrFail($id);
-        $addons = Addon::latest()->get(); // 🌟 Tambahan: Mengambil data paket/add-on untuk halaman detail villa
+        $addons = Addon::latest()->get();
 
-        // Ambil semua reservasi yang aktif (pending / confirmed) untuk villa ini
         $reservations = VillaReservation::where('villa_id', $villa->id)
             ->whereIn('status', ['pending', 'confirmed'])
             ->get();
 
         $bookedDates = [];
         foreach ($reservations as $reservation) {
-            // Buat rentang tanggal dari check_in sampai check_out penuh
             $period = CarbonPeriod::create($reservation->check_in, $reservation->check_out);
             foreach ($period as $date) {
                 $bookedDates[] = $date->format('Y-m-d');
             }
         }
 
-        // Jadikan unique agar daftar tanggal terpesan akurat tanpa duplikat
         $bookedDates = collect($bookedDates)->unique()->values();
 
         return view('public.villadetail', compact('villa', 'bookedDates', 'addons'));
@@ -89,7 +80,6 @@ class VillaPublicController extends Controller
         $checkIn = Carbon::parse($request->check_in);
         $checkOut = Carbon::parse($request->check_out);
 
-        // Validasi tambahan: Cegah bentrok tanggal jika tanggal sudah dibooking orang lain secara bersamaan
         $isConflict = VillaReservation::where('villa_id', $villa->id)
             ->whereIn('status', ['pending', 'confirmed'])
             ->where(function ($query) use ($checkIn, $checkOut) {
@@ -118,7 +108,6 @@ class VillaPublicController extends Controller
             $currentDate->addDay();
         }
 
-        // Menghitung tambahan biaya dari Add-on secara dinamis berdasarkan database
         $addonsInput = $request->input('addons', []);
         
         foreach ($addonsInput as $addonSlug) {
@@ -135,21 +124,25 @@ class VillaPublicController extends Controller
             $ktpPath = $file->storeAs('reservations/ktp', $filename, 'public');
         }
 
+        // GENERATE KODE BOOKING UNIK OTOMATIS (Contoh: KUC-RES-A7B2C)
+        $uniqueBookingCode = 'KUC-RES-' . strtoupper(Str::random(5));
+
         $reservation = VillaReservation::create([
-            'user_id'     => auth()->id(),
-            'villa_id'    => $villa->id,
-            'check_in'    => $request->check_in,
-            'check_out'   => $request->check_out,
-            'nights'      => $nights,
-            'total_price' => $totalPrice,
-            'ktp_image'   => $ktpPath,
-            'status'      => 'pending',
-            'notif'       => 0,
-            'addons'      => $addonsInput, // Menyimpan pilihan add-on ke database
+            'user_id'      => auth()->id(),
+            'villa_id'     => $villa->id,
+            'check_in'     => $request->check_in,
+            'check_out'    => $request->check_out,
+            'nights'       => $nights,
+            'total_price'  => $totalPrice,
+            'ktp_image'    => $ktpPath,
+            'status'       => 'pending',
+            'notif'        => 0,
+            'addons'       => $addonsInput,
+            'booking_code' => $uniqueBookingCode, // Disimpan ke database untuk validasi QR & Staf
         ]);
 
         return redirect()->route('reservasi.payment', $reservation->id)
-                       ->with('success', 'Reservasi berhasil dibuat! Silakan lanjutkan ke pembayaran.');
+                         ->with('success', 'Reservasi berhasil dibuat! Silakan lanjutkan ke pembayaran.');
     }
 
     public function paymentPage($id)
@@ -167,8 +160,8 @@ class VillaPublicController extends Controller
                 'gross_amount' => (int) $reservation->total_price,
             ],
             'customer_details' => [
-                'first_name' => auth()->name ?? 'Tamu Villa',
-                'email' => auth()->email ?? 'tamu@kampoengulin.com',
+                'first_name' => auth()->user()->name ?? 'Tamu Villa',
+                'email' => auth()->user()->email ?? 'tamu@kampoengulin.com',
             ],
         ];
 

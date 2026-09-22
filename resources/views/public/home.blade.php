@@ -198,23 +198,21 @@
 
                         <div class="flex items-center gap-2 sm:gap-3">
                             @auth
-                                @php
-                                    $user = auth()->user();
-                                    $dashboardRoute = match (optional($user->role)->name) {
-                                        'admin_web'   => route('adminweb.dashboard'),
-                                        'admin_villa' => route('adminvilla.dashboard'),
-                                        'admin_resto' => route('adminresto.dashboard'),
-                                        default       => route('user.profile'),
-                                    };
-                                @endphp
-                                <a href="{{ $dashboardRoute }}" class="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/30 transition-colors" aria-label="Dashboard">
-                                    <span class="material-symbols-outlined text-[16px] sm:text-[18px]">person</span>
-                                </a>
-                            @else
-                                <a href="{{ route('login') }}" class="flex items-center justify-center px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-white text-gray-900 text-xs sm:text-sm font-medium hover:bg-gray-100 transition-colors shadow-sm">
-                                    Masuk
-                                </a>
-                            @endauth
+    @php
+        $user = auth()->user();
+        // Cek apakah user adalah admin atau user biasa
+        $isAdmin = optional($user->role)->name === 'admin'; // Sesuaikan jika nama role di database 'admin'
+        $dashboardRoute = $isAdmin ? route('admin.dashboard') : route('user.profile');
+    @endphp
+
+    <a href="{{ $dashboardRoute }}" class="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/30 transition-colors" aria-label="Dashboard">
+        <span class="material-symbols-outlined text-[16px] sm:text-[18px]">person</span>
+    </a>
+@else
+    <a href="{{ route('login') }}" class="flex items-center justify-center px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full bg-white text-gray-900 text-xs sm:text-sm font-medium hover:bg-gray-100 transition-colors shadow-sm">
+        Masuk
+    </a>
+@endauth
 
                             <button @click="mobileMenuOpen = !mobileMenuOpen" class="flex lg:hidden items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 backdrop-blur-md text-white relative focus:outline-none" aria-label="Toggle Menu">
                                 <span x-show="!mobileMenuOpen" class="material-symbols-outlined text-[18px] sm:text-[20px] absolute">menu</span>

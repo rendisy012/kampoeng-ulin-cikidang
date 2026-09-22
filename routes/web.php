@@ -4,11 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Villa;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Public\HomeController;
-use App\Http\Controllers\adminweb\DashboardController as AdminWebDashboard;
-use App\Http\Controllers\adminweb\AdminWebCmsController; 
-use App\Http\Controllers\adminresto\DashboardController as AdminRestoDashboard;
-use App\Http\Controllers\adminresto\MenuController as AdminRestoMenu;
-use App\Http\Controllers\adminresto\RestoSettingController;
 use App\Http\Controllers\Public\RestaurantPublicController;
 use App\Http\Controllers\Public\VillaPublicController;
 
@@ -16,13 +11,22 @@ use App\Http\Controllers\Public\VillaPublicController;
 use App\Http\Controllers\user\ProfileController;
 use App\Http\Controllers\user\UserReviewController;
 
-// Controller Admin Villa
-use App\Http\Controllers\adminvilla\DashboardController;
-use App\Http\Controllers\adminvilla\KatalogVillaController;
-use App\Http\Controllers\adminvilla\ReservasiVillaController;
-use App\Http\Controllers\adminvilla\FacilityController;
-use App\Http\Controllers\adminvilla\ReportSettingController;
-use App\Http\Controllers\adminvilla\AddonController; // Controller Add-on Admin Villa
+// Controller Admin Terpusat
+use App\Http\Controllers\Admin\web\DashboardController as AdminWebDashboard;
+use App\Http\Controllers\Admin\web\AdminWebCmsController; 
+use App\Http\Controllers\Admin\resto\DashboardController as AdminRestoDashboard;
+use App\Http\Controllers\Admin\resto\MenuController as AdminRestoMenu;
+use App\Http\Controllers\Admin\resto\RestoSettingController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\villa\KatalogVillaController;
+use App\Http\Controllers\Admin\villa\ReservasiVillaController;
+use App\Http\Controllers\Admin\villa\FacilityController;
+use App\Http\Controllers\Admin\villa\ReportSettingController;
+use App\Http\Controllers\Admin\villa\AddonController;
+use App\Http\Controllers\Admin\villa\ServiceChatController;
+
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -50,6 +54,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservasi/villa/{id}', [VillaPublicController::class, 'storeReservation'])->name('reservasi.store');
     Route::get('/reservasi/{id}/payment', [VillaPublicController::class, 'paymentPage'])->name('reservasi.payment');
     Route::post('/reservasi/{id}/payment', [VillaPublicController::class, 'processPayment'])->name('reservasi.processPayment');
+
+    //pusat layanan chet
+    Route::post('/user/service/store', [App\Http\Controllers\user\ProfileController::class, 'storeServiceMessage'])->name('user.service.store');
+    Route::get('/user/service/messages', [App\Http\Controllers\user\ProfileController::class, 'getServiceMessages'])->name('user.service.messages');
+    Route::delete('/user/service/delete/{id}', [App\Http\Controllers\user\ProfileController::class, 'deleteServiceMessage'])->name('user.service.delete');
+
 });
 
 /*
@@ -70,12 +80,10 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
 
-    // 1. Form Tampilan Reset Password (diakses dari link email)
     Route::get('/reset-password/{token}', function ($token) {
         return view('auth.reset-password', ['token' => $token]);
     })->name('password.reset');
 
-    // 2. Proses Update Password Baru di Database
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
@@ -94,94 +102,160 @@ Route::middleware('auth')->group(function () {
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('password.update');
         Route::get('/reservasi/{id}/invoice', [ProfileController::class, 'downloadInvoice'])->name('reservasi.invoice');
-        // Rute untuk Menyimpan Ulasan (Review) Pengguna
         Route::post('/review', [UserReviewController::class, 'store'])->name('review.store');
+        Route::post('/reservasi/{id}/cancel', [ProfileController::class, 'cancelReservation'])->name('reservasi.cancel');
+
+        // RUTE SERVICE / LAPOR KENDALA TAMU (USER)
+        Route::post('/service/store', function (\Illuminate\Http\Request $request) {
+            $request->validate([
+                'message' => 'nullable|string|max:1000',
+                'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            ]);
+
+            $photoPath = null;
+            if ($request->hasFile('photo')) {
+                $photoPath = $request->file('photo')->store('service-photos', 'public');
+            }
+
+            $tableName = \Illuminate\Support\Facades\Schema::hasTable('guest_services') ? 'guest_services' : 'complaints';
+
+            \Illuminate\Support\Facades\DB::table($tableName)->insert([
+                'user_id' => auth()->id(),
+                'message' => $request->message ?? '[Mengirim Lampiran Foto]',
+                'photo' => $photoPath,
+                'status' => 'pending',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return back()->with('success', 'Laporan kendala berhasil dikirim.');
+        })->name('service.store');
+
+        // RUTE HAPUS PESAN CHAT OLEH USER
+        Route::delete('/service/delete/{id}', function ($id) {
+            $tableName = \Illuminate\Support\Facades\Schema::hasTable('guest_services') ? 'guest_services' : 'complaints';
+            \Illuminate\Support\Facades\DB::table($tableName)
+                ->where('id', $id)
+                ->where('user_id', auth()->id())
+                ->delete();
+            return response()->json(['success' => true]);
+        })->name('service.delete');
     });
 
-    // B. Panel Admin Web (Termasuk CMS Beranda / Home)
-    Route::middleware('role:admin_web')->prefix('admin-web')->name('adminweb.')->group(function () {
-        Route::get('/dashboard', [AdminWebDashboard::class, 'index'])->name('dashboard');
+    // B. SATU PANEL ADMIN TERPUSAT (ROLE: admin)
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        
+        // Dashboard Admin Utama Terpusat
+        Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
 
-        // 1. CMS Tentang Kami
-        Route::get('/tentang-kami', [AdminWebCmsController::class, 'editTentang'])->name('tentang.edit');
-        Route::put('/tentang-kami', [AdminWebCmsController::class, 'updateTentang'])->name('tentang.update');
+        // --- B.1 SUB-MENU ADMIN WEB (CMS) ---
+        Route::prefix('web')->name('web.')->group(function () {
+            Route::get('/tentang-kami', [AdminWebCmsController::class, 'editTentang'])->name('tentang.edit');
+            Route::put('/tentang-kami', [AdminWebCmsController::class, 'updateTentang'])->name('tentang.update');
+            Route::get('/tiket-jam', [AdminWebCmsController::class, 'editTiket'])->name('tiket.edit');
+            Route::put('/tiket-jam', [AdminWebCmsController::class, 'updateTiket'])->name('tiket.update');
+            Route::get('/fasilitas', [AdminWebCmsController::class, 'indexFasilitas'])->name('fasilitas.index');
+            Route::post('/fasilitas', [AdminWebCmsController::class, 'storeFasilitas'])->name('fasilitas.store');
+            Route::put('/fasilitas/{id}', [AdminWebCmsController::class, 'updateFasilitas'])->name('fasilitas.update');
+            Route::delete('/fasilitas/{id}', [AdminWebCmsController::class, 'destroyFasilitas'])->name('fasilitas.destroy');
+            Route::get('/paket-aktivitas', [AdminWebCmsController::class, 'indexPaket'])->name('paket.index');
+            Route::post('/paket-aktivitas', [AdminWebCmsController::class, 'storePaket'])->name('paket.store');
+            Route::put('/paket-aktivitas/{id}', [AdminWebCmsController::class, 'updatePaket'])->name('paket.update');
+            Route::delete('/paket-aktivitas/{id}', [AdminWebCmsController::class, 'destroyPaket'])->name('paket.destroy');
+            Route::get('/berita', [AdminWebCmsController::class, 'indexBerita'])->name('berita.index');
+            Route::post('/berita', [AdminWebCmsController::class, 'storeBerita'])->name('berita.store');
+            Route::put('/berita/{id}', [AdminWebCmsController::class, 'updateBerita'])->name('berita.update');
+            Route::delete('/berita/{id}', [AdminWebCmsController::class, 'destroyBerita'])->name('berita.destroy');
+        });
 
-        // 2. CMS Tiket & Jam Operasional
-        Route::get('/tiket-jam', [AdminWebCmsController::class, 'editTiket'])->name('tiket.edit');
-        Route::put('/tiket-jam', [AdminWebCmsController::class, 'updateTiket'])->name('tiket.update');
+        // --- B.2 SUB-MENU ADMIN RESTO ---
+        Route::prefix('resto')->name('resto.')->group(function () {
+            Route::get('/menu', [AdminRestoMenu::class, 'index'])->name('menu.index');
+            Route::post('/menu', [AdminRestoMenu::class, 'store'])->name('menu.store');
+            Route::put('/menu/{id}', [AdminRestoMenu::class, 'update'])->name('menu.update');
+            Route::delete('/menu/{id}', [AdminRestoMenu::class, 'destroy'])->name('menu.destroy');
+            Route::get('/settings', [RestoSettingController::class, 'edit'])->name('settings.index');
+            Route::put('/settings', [RestoSettingController::class, 'update'])->name('settings.update');
+        });
 
-        // 3. CMS Fasilitas Lengkap
-        Route::get('/fasilitas', [AdminWebCmsController::class, 'indexFasilitas'])->name('fasilitas.index');
-        Route::post('/fasilitas', [AdminWebCmsController::class, 'storeFasilitas'])->name('fasilitas.store');
-        Route::put('/fasilitas/{id}', [AdminWebCmsController::class, 'updateFasilitas'])->name('fasilitas.update');
-        Route::delete('/fasilitas/{id}', [AdminWebCmsController::class, 'destroyFasilitas'])->name('fasilitas.destroy');
+        // --- B.3 SUB-MENU ADMIN VILLA & RESERVASI ---
+        Route::prefix('villa')->name('villa.')->group(function () {
+            // Katalog Villa
+            Route::get('/catalog', [KatalogVillaController::class, 'index'])->name('catalog.index');
+            Route::post('/catalog', [KatalogVillaController::class, 'store'])->name('catalog.store');
+            Route::put('/catalog/{id}', [KatalogVillaController::class, 'update'])->name('catalog.update');
+            Route::delete('/catalog/{id}', [KatalogVillaController::class, 'destroy'])->name('catalog.destroy');
 
-        // 4. CMS Paket Aktivitas
-        Route::get('/paket-aktivitas', [AdminWebCmsController::class, 'indexPaket'])->name('paket.index');
-        Route::post('/paket-aktivitas', [AdminWebCmsController::class, 'storePaket'])->name('paket.store');
-        Route::put('/paket-aktivitas/{id}', [AdminWebCmsController::class, 'updatePaket'])->name('paket.update');
-        Route::delete('/paket-aktivitas/{id}', [AdminWebCmsController::class, 'destroyPaket'])->name('paket.destroy');
+            //pusat layanan
+            // Rute Halaman Khusus Pusat Layanan & Kendala Tamu (Admin)
+            Route::get('/service/manage', [App\Http\Controllers\Admin\villa\ServiceChatController::class, 'indexManagement'])->name('service.index');
+            Route::get('/services/fetch', [ReservasiVillaController::class, 'fetch'])
+            ->name('service.fetch');
 
-        // 5. CMS Berita & Cerita
-        Route::get('/berita', [AdminWebCmsController::class, 'indexBerita'])->name('berita.index');
-        Route::post('/berita', [AdminWebCmsController::class, 'storeBerita'])->name('berita.store');
-        Route::put('/berita/{id}', [AdminWebCmsController::class, 'updateBerita'])->name('berita.update');
-        Route::delete('/berita/{id}', [AdminWebCmsController::class, 'destroyBerita'])->name('berita.destroy');
-    });
+            // Reservasi
+            Route::get('/reservations', [ReservasiVillaController::class, 'index'])->name('reservations.index');
+            Route::patch('/reservations/{id}', [ReservasiVillaController::class, 'updateStatus'])->name('reservations.update');
+            Route::delete('/reservations/{id}', [ReservasiVillaController::class, 'destroy'])->name('reservations.destroy');
 
-    // C. Panel Admin Resto
-    Route::middleware('role:admin_resto')->prefix('admin-resto')->name('adminresto.')->group(function () {
-        Route::get('/dashboard', [AdminRestoDashboard::class, 'index'])->name('dashboard');
+            // [TAMBAHAN BARU]: Konfirmasi Refund oleh Admin
+            Route::post('/reservations/{id}/confirm-refund', [ReservasiVillaController::class, 'confirmRefund'])->name('reservations.confirm_refund');
 
-        Route::get('/menu', [AdminRestoMenu::class, 'index'])->name('menu.index');
-        Route::post('/menu', [AdminRestoMenu::class, 'store'])->name('menu.store');
-        Route::put('/menu/{id}', [AdminRestoMenu::class, 'update'])->name('menu.update');
-        Route::delete('/menu/{id}', [AdminRestoMenu::class, 'destroy'])->name('menu.destroy');
+            // Fasilitas Villa
+            Route::get('/facilities', [FacilityController::class, 'index'])->name('facilities.index');
+            Route::post('/facilities', [FacilityController::class, 'store'])->name('facilities.store');
+            Route::put('/facilities/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
+            Route::delete('/facilities/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
 
-        Route::get('/settings', [RestoSettingController::class, 'edit'])->name('settings.index');
-        Route::put('/settings', [RestoSettingController::class, 'update'])->name('settings.update');
-    });
+            // Kelola Add-on & Paket Tambahan
+            Route::get('/addons', [AddonController::class, 'index'])->name('addons.index');
+            Route::post('/addons', [AddonController::class, 'store'])->name('addons.store');
+            Route::put('/addons/{id}', [AddonController::class, 'update'])->name('addons.update');
+            Route::delete('/addons/{id}', [AddonController::class, 'destroy'])->name('addons.destroy');
 
-    // D. Panel Admin Villa
-    Route::prefix('admin/villa')->name('adminvilla.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            // Laporan Pendapatan & Pengaturan Akun (TETAP SEPERTI ASLINYA: reports.index)
+            Route::get('/reports', [ReportSettingController::class, 'indexReports'])->name('reports.index');
+            Route::get('/reports-view', [ReportSettingController::class, 'indexReports'])->name('reports');
+            Route::get('/settings', [ReportSettingController::class, 'indexSettings'])->name('settings.account');
+            Route::put('/settings/update', [ReportSettingController::class, 'updateAccount'])->name('settings.update');
 
-        // Katalog Villa
-        Route::get('/catalog', [KatalogVillaController::class, 'index'])->name('catalog.index');
-        Route::post('/catalog', [KatalogVillaController::class, 'store'])->name('catalog.store');
-        Route::put('/catalog/{id}', [KatalogVillaController::class, 'update'])->name('catalog.update');
-        Route::delete('/catalog/{id}', [KatalogVillaController::class, 'destroy'])->name('catalog.destroy');
+            // Rute Scanner QR Code & API Check-In/Out
+            Route::get('/scanner', function () {
+                return view('admin.villa.scanner');
+            })->name('scanner');
 
-        // Reservasi
-        Route::get('/reservations', [ReservasiVillaController::class, 'index'])->name('reservations.index');
-        Route::patch('/reservations/{id}', [ReservasiVillaController::class, 'updateStatus'])->name('reservations.update');
-        Route::delete('/reservations/{id}', [ReservasiVillaController::class, 'destroy'])->name('reservations.destroy');
+            Route::post('/api/scan-checkin', [ReservasiVillaController::class, 'scanCheckin'])->name('scanner.process');
+            Route::post('/api/konfirmasi-checkin/{id}', [ReservasiVillaController::class, 'konfirmasiCheckin'])->name('scanner.confirm');
+            Route::post('/api/checkout/{id}', [ReservasiVillaController::class, 'processCheckout'])->name('reservation.checkout');
 
-        // Fasilitas Villa
-        Route::get('/facilities', [FacilityController::class, 'index'])->name('facilities.index');
-        Route::post('/facilities', [FacilityController::class, 'store'])->name('facilities.store');
-        Route::put('/facilities/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
-        Route::delete('/facilities/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
+            // Rute Admin Membalas Kendala Tamu
+            Route::post('/service/reply/{id}', function (\Illuminate\Http\Request $request, $id) {
+                $request->validate([
+                    'admin_reply' => 'required|string|max:1000',
+                ]);
 
-        // 🌟 Kelola Add-on & Paket Tambahan (Admin Villa)
-        Route::get('/addons', [AddonController::class, 'index'])->name('addons.index');
-        Route::post('/addons', [AddonController::class, 'store'])->name('addons.store');
-        Route::put('/addons/{id}', [AddonController::class, 'update'])->name('addons.update');
-        Route::delete('/addons/{id}', [AddonController::class, 'destroy'])->name('addons.destroy');
+                $tableName = \Illuminate\Support\Facades\Schema::hasTable('guest_services') ? 'guest_services' : 'complaints';
 
-        // Laporan Pendapatan & Pengaturan Akun
-        Route::get('/reports', [ReportSettingController::class, 'indexReports'])->name('reports.index');
-        Route::get('/settings', [ReportSettingController::class, 'indexSettings'])->name('settings.account');
-        Route::post('/settings/update', [ReportSettingController::class, 'updateAccount'])->name('settings.update');
+                \Illuminate\Support\Facades\DB::table($tableName)->where('id', $id)->update([
+                    'admin_reply' => $request->admin_reply,
+                    'status' => 'resolved',
+                    'admin_replied_at' => now(),
+                    'updated_at' => now(),
+                ]);
 
-        // Rute Scanner QR Code & API Check-In/Out
-        Route::get('/scanner', function () {
-            return view('adminvilla.scanner');
-        })->name('scanner');
+                return back()->with('success', 'Balasan kendala berhasil dikirim ke tamu.');
+            })->name('service.reply');
 
-        Route::post('/api/scan-checkin', [ReservasiVillaController::class, 'scanCheckin'])->name('scanner.process');
-        Route::post('/api/konfirmasi-checkin/{id}', [ReservasiVillaController::class, 'konfirmasiCheckin'])->name('scanner.confirm');
-        Route::post('/api/checkout/{id}', [ReservasiVillaController::class, 'processCheckout'])->name('reservation.checkout');
+            // Rute Hapus Balasan Admin Saja
+            Route::delete('/service/delete-reply/{id}', function ($id) {
+                $tableName = \Illuminate\Support\Facades\Schema::hasTable('guest_services') ? 'guest_services' : 'complaints';
+                \Illuminate\Support\Facades\DB::table($tableName)->where('id', $id)->update([
+                    'admin_reply' => null,
+                    'status' => 'pending'
+                ]);
+                return response()->json(['success' => true]);
+            })->name('service.delete-reply');
+        });
+
     });
 
 });

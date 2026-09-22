@@ -82,12 +82,10 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Akun Anda tidak aktif.']);
             }
 
-            // Redirect otomatis sesuai role
+            // Redirect otomatis disesuaikan ke satu panel admin terpusat (mendukung nama role lama maupun baru)
             return match ($user->role->name) {
-                'admin_web'   => redirect()->route('adminweb.dashboard'),
-                'admin_villa' => redirect()->route('adminvilla.dashboard'),
-                'admin_resto' => redirect()->route('adminresto.dashboard'),
-                default       => redirect()->route('user.profile'),
+                'admin', 'admin_web', 'admin_villa', 'admin_resto' => redirect()->route('admin.dashboard'), 
+                default => redirect()->route('user.profile'),
             };
         }
 
