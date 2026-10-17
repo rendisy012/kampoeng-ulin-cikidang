@@ -62,6 +62,7 @@ class AuthController extends Controller
             ? redirect()->route('login')->with('status', __($status))
             : back()->withErrors(['email' => [__($status)]]);
     }
+
     // Proses Login & Redirect Berdasarkan Role
     public function login(Request $request)
     {
@@ -103,11 +104,53 @@ class AuthController extends Controller
     // Proses Register User Baru
     public function register(Request $request)
     {
+        // Validasi ketat sesuai permintaan
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'phone_number' => 'required|string|max:15',
-            'password' => 'required|string|min:8|confirmed',
+            'name' => [
+            'required', 
+            'string', 
+            'min:5', 
+            'max:10',
+            'regex:/^[a-zA-Z\s]+$/', 
+            'unique:users,name'
+            ],
+            'email' => [
+                'required', 
+                'string', 
+                'email', 
+                'max:255', 
+                'unique:users,email', 
+                'regex:/^[a-z0-9._%+-]+@gmail\.com$/'
+            ],
+            'phone_number' => [
+                'required', 
+                'string', 
+                'regex:/^[0-9]{11,12}$/'
+            ],
+            'password' => [
+                'required', 
+                'string', 
+                'min:8', 
+                'confirmed'
+            ],
+        ], [
+            // Pesan error
+            'name.min' => 'Username minimal harus terdiri dari 5 karakter.',
+            'name.max' => 'Username maksimal hanya boleh 10 karakter.',
+            'name.regex' => 'Username hanya boleh berisi huruf dan spasi (tanpa angka atau simbol khusus).',
+            'name.unique' => 'Username ini sudah digunakan oleh akun lain.',
+            
+            'email.required' => 'Kolom email wajib diisi.',
+            'email.email' => 'Format email tidak valid. Gunakan email yang benar.',
+            'email.regex' => 'Format email harus menggunakan huruf kecil dan wajib berakhiran @gmail.com (contoh: rendis012@gmail.com).',
+            'email.unique' => 'Email ini sudah terdaftar di sistem.',
+            
+            'phone_number.required' => 'Kolom nomor telepon wajib diisi.',
+            'phone_number.regex' => 'Nomor HP/WA harus berupa angka dan wajib memiliki panjang 11 hingga 12 digit.',
+            
+            'password.required' => 'Kolom password wajib diisi.',
+            'password.min' => 'Password minimal harus terdiri dari 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         $userRole = Role::where('name', 'user')->first();
@@ -117,19 +160,17 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Konfigurasi role default belum tersedia. Hubungi admin.']);
         }
 
-        // 1. Data tetap tersimpan ke database
+        // Simpan data user baru ke database (email dipaksa lowercase)
         $user = User::create([
             'role_id' => $userRole->id,
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => strtolower($request->email),
             'phone_number' => $request->phone_number,
             'password' => Hash::make($request->password),
             'is_active' => true,
         ]);
 
-        // 2. Baris Auth::login($user); dihapus agar tidak otomatis masuk
-
-        // 3. Diarahkan otomatis ke halaman login dengan membawa pesan sukses
+        // Diarahkan otomatis ke halaman login dengan membawa pesan sukses
         return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login menggunakan akun Anda.');
     }
 

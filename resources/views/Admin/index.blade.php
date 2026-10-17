@@ -1,799 +1,570 @@
 <!DOCTYPE html>
-<html lang="id">
+<html class="scroll-smooth" lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin Pusat - Kampoeng Ulin</title>
+    <title>Dashboard Admin Pusat - Kampoeng Ulin Cikidang</title>
 
-    {{-- Tailwind CSS & Alpine.js CDN --}}
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+    <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 
     <style>
-        @font-face {
-            font-family: 'Circular Std';
-            src: url('https://fonts.cdnfonts.com/s/14841/CircularStd-Bold.woff') format('woff');
-            font-weight: 700;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'Circular Std';
-            src: url('https://fonts.cdnfonts.com/s/14841/CircularStd-Medium.woff') format('woff');
-            font-weight: 500;
-            font-style: normal;
-        }
+        :root { --coklat-tua:#4a1f10; --coklat:#6b2a14; --krem:#f7ecd9; --krem-muda:#fffaf0; --bata:#8b2611; --karamel:#c97b3d; --karamel-muda:#e8a35f; --karamel-tua:#b8692c; --muted:#8a5a44; --border:#e3cfae; }
+        html { -webkit-text-size-adjust:100%; }
+        body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--krem); color:var(--coklat-tua); }
+        .font-condensed { font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; }
+        .font-script { font-family:'Playfair Display',serif; font-style:italic; }
+        .no-scrollbar::-webkit-scrollbar { display:none; } .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+        [x-cloak] { display:none!important; }
 
-        body { 
-            font-family: 'Poppins', sans-serif;
-            background-color: #f0f4f5;
-            transition: background-color 0.5s ease;
-        }
-        .font-serif-title { font-family: 'Instrument Serif', serif; }
-        .font-circular { font-family: 'Circular Std', 'Poppins', sans-serif; }
+        .pola-kawung { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23f7ecd9' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M24 4l20 20-20 20L4 24z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23f7ecd9' fill-opacity='.2'/%3E%3C/svg%3E"); background-size:48px 48px; }
+        .pola-kawung-gelap { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%234a1f10' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M24 4l20 20-20 20L4 24z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23c97b3d' fill-opacity='.22'/%3E%3C/svg%3E"); background-size:48px 48px; }
+        .tumpal-karamel { height:10px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 10h20L10 0z' fill='%23c97b3d' fill-opacity='.6'/%3E%3C/svg%3E") repeat-x 0 0/20px 10px; }
+        .orn-dots { background-image:radial-gradient(rgba(74,31,16,.55) 1.5px,transparent 1.5px); background-size:16px 16px; }
 
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .card-krem { background:#fffaf0; border:1px solid var(--border); border-radius:1.4rem; }
+        .btn-karamel { background:var(--karamel); color:#fff; transition:background .2s,transform .15s; min-height:40px; }
+        .btn-karamel:hover { background:var(--karamel-tua); transform:translateY(-1px); } .btn-karamel:active { transform:scale(.97); }
+        .btn-coklat { background:var(--coklat-tua); color:var(--krem); transition:background .2s,transform .15s; min-height:40px; }
+        .btn-coklat:hover { background:var(--bata); transform:translateY(-1px); }
+        button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid var(--karamel-muda); outline-offset:2px; }
 
-        .card-clean {
-            background: #ffffff;
-            box-shadow: 0 1px 3px 0 rgba(15, 56, 67, 0.04), 0 1px 2px -1px rgba(15, 56, 67, 0.04);
-            border-radius: 20px;
-            border: 1px solid #dbe6ea;
-            transition: all 0.3s ease;
-        }
+        .stat { position:relative; overflow:hidden; transition:transform .3s,box-shadow .3s; }
+        .stat:hover { transform:translateY(-4px); box-shadow:0 18px 30px -14px rgba(74,31,16,.5); }
+        .stat .ring { transition:transform .6s; } .stat:hover .ring { transform:rotate(90deg) scale(1.08); }
 
-        .header-card-custom {
-            background-color: #0F3843 !important;
-            color: #ffffff !important;
-            box-shadow: 0 10px 20px -5px rgba(15, 56, 67, 0.25);
-            position: relative;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            flex-direction: column;
-            min-height: 120px;
-            overflow: hidden;
-        }
+        @keyframes spinSlow { to { transform:rotate(360deg); } }
+        @keyframes bob { 0%,100% { transform:translateY(0) rotate(45deg); } 50% { transform:translateY(-10px) rotate(45deg); } }
+        @keyframes sway { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(3deg); } }
+        @keyframes floatY { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+        @keyframes rise { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:none; } }
+        @keyframes twinkle { 0%,100% { opacity:.1; transform:translate(0,0) scale(.8); } 50% { opacity:.95; transform:translate(6px,-16px) scale(1.2); } }
+        @keyframes pingRing { 0% { box-shadow:0 0 0 0 rgba(232,163,95,.7); } 100% { box-shadow:0 0 0 12px rgba(232,163,95,0); } }
+        .animate-spin-slow { animation:spinSlow 40s linear infinite; } .animate-bob { animation:bob 5s ease-in-out infinite; }
+        .animate-sway { animation:sway 6s ease-in-out infinite; transform-origin:50% 100%; } .animate-float { animation:floatY 6s ease-in-out infinite; }
+        .animate-rise { animation:rise .8s cubic-bezier(.16,1,.3,1) both; } .animate-twinkle { animation:twinkle 5s ease-in-out infinite; }
+        .ping-ring { animation:pingRing 1.8s ease-out infinite; }
+        .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease,transform .7s ease; } .reveal.in { opacity:1; transform:none; }
+        .teks-garis { -webkit-text-stroke:1px rgba(247,236,217,.09); color:transparent; }
 
-        /* Motif Lingkaran Pojok */
-        .pattern-corner-circles {
-            background-color: #0F3843;
-            background-image: 
-                radial-gradient(circle at 100% 0%, transparent 40px, rgba(255, 255, 255, 0.06) 40px, rgba(255, 255, 255, 0.06) 55px, transparent 55px, transparent 80px, rgba(255, 255, 255, 0.04) 80px, rgba(255, 255, 255, 0.04) 95px, transparent 95px),
-                radial-gradient(circle at 0% 100%, transparent 40px, rgba(255, 255, 255, 0.06) 40px, rgba(255, 255, 255, 0.06) 55px, transparent 55px, transparent 80px, rgba(255, 255, 255, 0.04) 80px, rgba(255, 255, 255, 0.04) 95px, transparent 95px);
+        @media (prefers-reduced-motion:reduce) {
+            .animate-spin-slow,.animate-bob,.animate-sway,.animate-float,.animate-rise,.animate-twinkle,.ping-ring { animation:none!important; }
+            .reveal { opacity:1; transform:none; transition:none; } .stat,.stat .ring { transition:none; }
         }
-
-        .stat-card-uniform {
-            background-color: #0F3843 !important;
-            color: #ffffff !important;
-            box-shadow: 0 10px 20px -5px rgba(15, 56, 67, 0.25);
-        }
-
-        [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="min-h-screen bg-[#f0f4f5] text-[#0F3843] relative overflow-x-hidden flex flex-col justify-between m-0 p-0 no-scrollbar" 
-      x-data="{ sidebarOpen: false, selectedRefund: null }">
+<body class="min-h-screen antialiased overflow-x-hidden" x-data="{ sidebarOpen: false, selectedRefund: null }">
 
-    {{-- Wrapper Utama Full Screen --}}
-    <div class="w-full min-h-screen flex flex-col lg:flex-row gap-6 p-3 sm:p-4 lg:p-4">
+{{-- SPRITE ORNAMEN --}}
+<svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <symbol id="ranting" viewBox="0 0 64 120">
+            <path d="M32 118C30 80 34 40 32 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M32 100Q10 96 4 78Q26 80 32 100Z" fill="currentColor"/><path d="M32 84Q54 80 60 62Q38 64 32 84Z" fill="currentColor"/>
+            <path d="M32 66Q10 62 4 44Q26 46 32 66Z" fill="currentColor"/><path d="M32 50Q54 46 60 28Q38 30 32 50Z" fill="currentColor"/>
+            <path d="M32 34Q16 30 12 16Q28 18 32 34Z" fill="currentColor"/><path d="M32 22Q44 18 48 8Q36 10 32 22Z" fill="currentColor"/>
+        </symbol>
+    </defs>
+</svg>
+
+@php
+    // ===== DATA (satu kali query, dipakai ulang) =====
+    $icons = [
+        'home'=>'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+        'clip'=>'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+        'users'=>'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+        'clock'=>'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+        'refund'=>'M16 15v-1a4 4 0 00-4-4H4m0 0l3-3m-3 3l3 3m5 4v1a3 3 0 003 3h6a3 3 0 003-3V7a3 3 0 00-3-3h-6a3 3 0 00-3 3v1',
+        'chat'=>'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+        'menu'=>'M4 6h16M4 12h16M4 18h16', 'x'=>'M6 18L18 6M6 6l12 12', 'check'=>'M5 13l4 4L19 7', 'arrow'=>'M17 8l4 4m0 0l-4 4m4-4H3',
+        'warn'=>'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+        'out'=>'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1',
+        'book'=>'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+        'news'=>'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
+        'build'=>'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
+        'bolt'=>'M13 10V3L4 14h7v7l9-11h-7z', 'tag'=>'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+        'box'=>'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
+        'left'=>'M15 19l-7-7 7-7', 'right'=>'M9 5l7 7-7 7', 'search'=>'M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z',
+    ];
+    $svg = fn($k, $c = 'w-4 h-4') => '<svg class="'.$c.'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="'.$icons[$k].'"/></svg>';
+    $tbl = fn($a, $b = null) => Schema::hasTable($a) ? DB::table($a)->count() : (($b && Schema::hasTable($b)) ? DB::table($b)->count() : 0);
+    $kodeFn = function ($r) {
+        $raw = $r->booking_code ?? $r->code ?? ('RES-' . str_pad($r->id, 5, '0', STR_PAD_LEFT));
+        return str_starts_with(strtoupper($raw), 'KUC-') ? $raw : 'KUC-' . ltrim($raw, 'KUC-');
+    };
+
+    $unreadServiceCount = DB::table(Schema::hasTable('guest_services') ? 'guest_services' : 'complaints')->where('status', 'pending')->count();
+
+    $cancelledReservations = DB::table('villa_reservations')
+        ->join('users', 'villa_reservations.user_id', '=', 'users.id')
+        ->join('villas', 'villa_reservations.villa_id', '=', 'villas.id')
+        ->select('villa_reservations.*', 'users.name as guest_name', 'villas.name as villa_name')
+        ->whereIn('villa_reservations.status', ['cancelled', 'refunded'])
+        ->orderBy('villa_reservations.updated_at', 'desc')->get();
+    $totalRefundNominal = $cancelledReservations->sum('total_price');
+    $pendingRefundCount = $cancelledReservations->filter(function ($i) {
+        $info = is_array($i->pembatalan) ? $i->pembatalan : json_decode($i->pembatalan, true);
+        return !isset($info['status_refund']) || $info['status_refund'] !== 'selesai';
+    })->count();
+
+    $activeGuests = DB::table('villa_reservations')
+        ->join('users', 'villa_reservations.user_id', '=', 'users.id')
+        ->join('villas', 'villa_reservations.villa_id', '=', 'villas.id')
+        ->select('villa_reservations.*', 'users.name as guest_name', 'villas.name as villa_name')
+        ->where('villa_reservations.status', 'checked_in')->get();
+    $checkoutDueToday = $activeGuests->filter(fn($g) => \Carbon\Carbon::parse($g->check_out)->isToday() || \Carbon\Carbon::parse($g->check_out)->isPast());
+
+    $bookedList = [];
+    foreach (DB::table('villa_reservations')->whereIn('status', ['confirmed', 'checked_in'])->select('check_in', 'check_out')->get() as $res) {
+        foreach (\Carbon\Carbon::parse($res->check_in)->toPeriod($res->check_out) as $d) { $bookedList[$d->format('Y-m-d')] = true; }
+    }
+    $bookedList = array_keys($bookedList);
+
+    $stats = [
+        ['Total Villa', DB::table('villas')->count(), 'Unit', 'Kampoeng Ulin Resort', 'home'],
+        ['Total Booking', DB::table('villa_reservations')->count(), 'Data', 'Seluruh riwayat tamu', 'clip'],
+        ['Menginap Hari Ini', $activeGuests->count(), 'Tamu', 'Sedang check-in di unit', 'users'],
+        ['Perlu Konfirmasi', DB::table('villa_reservations')->where('status', 'pending')->count(), 'Respon', 'Menunggu validasi bayar', 'clock'],
+    ];
+    $konten = [
+        ['Berita', $tbl('beritas', 'news'), 'Postingan', 'news'],
+        ['Fasilitas', $tbl('fasilitas', 'facilities'), 'Item', 'build'],
+        ['Aktivitas', $tbl('paket_aktivitas', 'activities'), 'Paket', 'bolt'],
+        ['Menu Resto', $tbl('resto_menus'), 'Menu', 'book'],
+        ['Paket Resto', Schema::hasTable('resto_packages') ? DB::table('resto_packages')->count() : (Schema::hasTable('resto_menus') ? DB::table('resto_menus')->where('is_promo', 1)->count() : 0), 'Paket', 'box'],
+        ['Promo Aktif', Schema::hasTable('resto_menus') ? DB::table('resto_menus')->where('is_promo', 1)->count() : 0, 'Menu', 'tag'],
+    ];
+    $jam = now()->hour;
+    $salam = $jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 18 ? 'Selamat sore' : 'Selamat malam'));
+@endphp
+
+<div class="relative overflow-hidden">
+
+    {{-- ORNAMEN LATAR --}}
+    <div class="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+        <div class="absolute top-[18%] -left-24 w-56 h-56 sm:w-80 sm:h-80 rounded-full border-[3px] border-[#c97b3d]/20"></div>
+        <div class="absolute top-[45%] -right-28 w-64 h-64 sm:w-96 sm:h-96 rounded-full" style="background:rgba(201,123,61,.09);"></div>
+        <div class="absolute bottom-[8%] -left-28 w-64 h-64 sm:w-96 sm:h-96 rounded-full" style="background:rgba(74,31,16,.05);"></div>
+        <div class="orn-dots absolute top-[30%] right-2 w-24 h-24 sm:w-44 sm:h-44 opacity-20" style="-webkit-mask-image:radial-gradient(circle at top right,#000,transparent 70%);mask-image:radial-gradient(circle at top right,#000,transparent 70%);"></div>
+        <span class="animate-bob absolute top-[26%] right-[4%] w-3 h-3 bg-[#c97b3d]/50"></span>
+        <span class="animate-bob absolute top-[58%] left-[3%] w-2.5 h-2.5 border-2 border-[#4a1f10]/30" style="animation-delay:1.2s;"></span>
+        <span class="animate-bob absolute top-[80%] right-[5%] w-3 h-3 bg-[#4a1f10]/20" style="animation-delay:2s;"></span>
+    </div>
+
+    <div class="relative z-10 w-full min-h-screen flex flex-col lg:flex-row gap-6 p-3 sm:p-4">
 
         {{-- Sidebar Admin Terpusat --}}
         @include('admin.sidebar')
 
-        {{-- Main Content Area --}}
-        <main class="flex-1 flex flex-col gap-6 w-full overflow-y-auto no-scrollbar z-20 pr-0 lg:pr-2 py-2">
-            
-            {{-- Navbar Atas --}}
-            <nav class="px-2 py-1 flex justify-between items-center w-full">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-full bg-[#0F3843] text-white flex items-center justify-center font-bold text-sm tracking-wide shadow-xs shrink-0 border-2 border-[#FFA842]/30">
-                        AD
-                    </div>
-                    <div class="flex flex-col">
-                        <h2 class="text-xs sm:text-base font-bold text-[#FFA842] leading-tight">
-                            Administrator
-                        </h2>
-                        <span class="text-[10px] sm:text-xs text-slate-500 font-medium tracking-wide">{{ auth()->user()->email ?? 'admin@kampoengulin.com' }}</span>
+        <main class="flex-1 min-w-0 flex flex-col gap-6 pb-6">
+
+            {{-- ===== TOPBAR ===== --}}
+            <nav class="flex items-center justify-between gap-3 px-1">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="relative w-11 h-11 flex items-center justify-center shrink-0">
+                        <span class="absolute inset-0 rounded-full border border-dashed border-[#c97b3d] animate-spin-slow"></span>
+                        <span class="w-9 h-9 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center font-condensed font-extrabold text-sm">AD</span>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="font-condensed font-extrabold text-lg sm:text-xl leading-none">Administrator</h2>
+                        <p class="text-[10px] sm:text-xs text-[#8a5a44] font-medium truncate">{{ auth()->user()->email ?? 'admin@kampoengulin.com' }}</p>
                     </div>
                 </div>
 
-                {{-- Bagian Kanan: Lonceng Notifikasi & Menu HP --}}
-                <div class="flex items-center gap-2" 
-                     x-data="{ 
-                         notifDropdown: false, 
-                         unreadServiceCount: {{ $unreadServiceCount ?? 0 }},
-                         pollTimer: null,
-
-                         init() {
-                             // Polling otomatis setiap 3 detik untuk mengecek apakah ada pesan kendala baru dari tamu
-                             this.pollTimer = setInterval(() => {
-                                 this.checkUnreadServices();
-                             }, 3000);
-                         },
-
-                         destroy() {
-                             if (this.pollTimer) clearInterval(this.pollTimer);
-                         },
-
-                         checkUnreadServices() {
-                             fetch('{{ route('admin.villa.service.fetch') }}', {
-                                 headers: { 
-                                     'Accept': 'application/json',
-                                     'X-Requested-With': 'XMLHttpRequest'
-                                 }
-                             })
-                             .then(res => res.json())
-                             .then(data => {
-                                 this.unreadServiceCount = data.unread;
-                             })
-                             .catch(err => console.error('Gagal mengecek notifikasi service:', err));
-                         }
-                     }"
-                     x-init="init()">
-                    
-                    @php
-                        // Data Pendukung Ringkas untuk Dashboard Utama
-                        $unreadServiceCount = DB::table(Schema::hasTable('guest_services') ? 'guest_services' : 'complaints')->where('status', 'pending')->count();
-
-                        $cancelledReservations = DB::table('villa_reservations')
-                            ->join('users', 'villa_reservations.user_id', '=', 'users.id')
-                            ->join('villas', 'villa_reservations.villa_id', '=', 'villas.id')
-                            ->select('villa_reservations.*', 'users.name as guest_name', 'villas.name as villa_name')
-                            ->whereIn('villa_reservations.status', ['cancelled', 'refunded'])
-                            ->orderBy('villa_reservations.updated_at', 'desc')
-                            ->get();
-
-                        $totalRefundNominal = $cancelledReservations->sum('total_price');
-                        $pendingRefundCount = $cancelledReservations->filter(function($item) {
-                            $info = is_array($item->pembatalan) ? $item->pembatalan : json_decode($item->pembatalan, true);
-                            return !isset($info['status_refund']) || $info['status_refund'] !== 'selesai';
-                        })->count();
-                    @endphp
-
-                    <!-- Tombol / Ikon Lonceng Menuju Halaman Khusus Pelayanan -->
-                    <a href="{{ route('admin.villa.service.index') }}" class="relative p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#0F3843] transition shadow-xs flex items-center justify-center cursor-pointer" title="Buka Halaman Pusat Layanan & Kendala Tamu">
-                        <svg class="w-5 h-5 text-[#0F3843]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                        <span x-show="unreadServiceCount > 0" x-cloak class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-[#FFA842] text-stone-900 font-black text-[9px] ring-2 ring-white animate-pulse" x-text="unreadServiceCount"></span>
+                <div class="flex items-center gap-2"
+                     x-data="{ unread: {{ $unreadServiceCount }}, timer: null,
+                         init() { this.timer = setInterval(() => this.cek(), 3000); },
+                         destroy() { clearInterval(this.timer); },
+                         cek() { fetch('{{ route('admin.villa.service.fetch') }}', { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                                 .then(r => r.json()).then(d => { this.unread = d.unread; }).catch(e => console.error('Gagal mengecek notifikasi service:', e)); } }">
+                    <a href="{{ route('admin.villa.service.index') }}" class="relative h-11 pl-3 pr-3.5 rounded-full bg-[#fffaf0] border border-[#c97b3d]/50 hover:border-[#c97b3d] flex items-center gap-2 text-xs font-bold transition" title="Buka Pusat Layanan & Kendala Tamu">
+                        {!! $svg('chat', 'w-5 h-5 text-[#8b2611]') !!}
+                        <span class="hidden sm:inline">Layanan Tamu</span>
+                        <span x-show="unread > 0" x-cloak class="ping-ring min-w-[1.25rem] h-5 px-1 rounded-full bg-[#c97b3d] text-white text-[10px] font-black flex items-center justify-center" x-text="unread"></span>
                     </a>
-
-                    {{-- Tombol Menu Sidebar HP --}}
-                    <button @click="sidebarOpen = !sidebarOpen" class="p-2.5 rounded-xl bg-[#0F3843] text-white hover:bg-[#12414C] transition shadow-xs cursor-pointer flex items-center justify-center" title="Menu Sidebar">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path x-show="!sidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
-                            <path x-show="sidebarOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
+                    <button @click="sidebarOpen = !sidebarOpen" class="btn-coklat w-11 h-11 rounded-full flex items-center justify-center cursor-pointer" aria-label="Menu Sidebar">
+                        <span x-show="!sidebarOpen">{!! $svg('menu', 'w-5 h-5') !!}</span>
+                        <span x-show="sidebarOpen" x-cloak>{!! $svg('x', 'w-5 h-5') !!}</span>
                     </button>
                 </div>
             </nav>
 
-            {{-- HEADER BANNER DASHBOARD --}}
-            <div class="header-card-custom pattern-corner-circles px-6 py-6 sm:px-10 sm:py-8 rounded-3xl w-full flex flex-col sm:flex-row justify-between items-start gap-4">
-                <div class="flex flex-col gap-1 w-full relative z-10">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
-                        Dashboard Administrator Pusat
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-300">Pantau operasional villa, status reservasi tamu, dan rekapitulasi refund pembatalan.</p>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-bold bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20 text-white shrink-0 relative z-10">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Sistem Aktif</span>
-                </div>
-            </div>
+            {{-- ===== HERO ===== --}}
+            <section class="animate-rise relative overflow-hidden rounded-[2rem] text-[#f7ecd9] px-6 pt-7 pb-24 sm:px-10 sm:pt-9 sm:pb-28"
+                     style="background:radial-gradient(40rem 24rem at 85% 10%,rgba(201,123,61,.42),transparent 62%),radial-gradient(28rem 20rem at 0% 100%,rgba(139,38,17,.5),transparent 62%),linear-gradient(180deg,#4a1f10,#3a1509);">
+                <div class="pola-kawung absolute inset-0 opacity-70 pointer-events-none" aria-hidden="true"></div>
+                <p class="teks-garis font-condensed font-black absolute right-4 top-2 leading-none select-none pointer-events-none whitespace-nowrap hidden sm:block" style="font-size:clamp(5rem,14vw,9rem);" aria-hidden="true">Cikidang</p>
+                <span class="animate-twinkle absolute top-[22%] left-[48%] w-1.5 h-1.5 rounded-full bg-[#e8a35f]" aria-hidden="true"></span>
+                <span class="animate-twinkle absolute top-[55%] left-[70%] w-1 h-1 rounded-full bg-[#f7ecd9]" style="animation-delay:1.6s;" aria-hidden="true"></span>
+                <div class="absolute -right-10 -top-10 w-44 h-44 sm:w-60 sm:h-60 rounded-full border-[3px] border-[#c97b3d]/35 pointer-events-none" aria-hidden="true"></div>
+                <div class="absolute right-2 top-2 sm:right-8 sm:top-8 w-24 h-24 sm:w-36 sm:h-36 rounded-full border-2 border-dashed border-[#e8a35f]/50 animate-spin-slow pointer-events-none" aria-hidden="true"></div>
 
-            {{-- ALERT NOTIFIKASI JIKA ADA PEMBATALAN BARU YANG BELUM DITRANSFER --}}
-            @if($pendingRefundCount > 0)
-                <div class="card-clean bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        </div>
-                        <div>
-                            <h4 class="text-xs sm:text-sm font-bold text-rose-900">Perhatian Pengembalian Dana (Refund 100%)</h4>
-                            <p class="text-[11px] text-stone-600">Ada <strong>{{ $pendingRefundCount }} permohonan refund baru</strong> yang belum ditransfer dengan total beban <strong>Rp {{ number_format($totalRefundNominal, 0, ',', '.') }}</strong>.</p>
-                        </div>
+                <div class="relative max-w-2xl">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-2 h-2 rotate-45 bg-[#c97b3d]"></span>
+                        <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.28em] text-[#e8a35f]" x-data x-text="new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})">{{ now()->translatedFormat('l, d F Y') }}</span>
                     </div>
-                    <a href="{{ route('admin.villa.reports') }}" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F3843] text-[#FFA842] hover:bg-[#18414D] transition shadow-xs shrink-0 flex items-center gap-1.5 cursor-pointer">
-                        <span>Buka Laporan Keuangan</span>
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                    </a>
+                    <h1>
+                        <span class="block font-script text-[#e8a35f] leading-tight" style="font-size:clamp(1.6rem,5vw,2.4rem);">{{ $salam }}, Admin</span>
+                        <span class="block font-condensed font-black leading-[0.9]" style="font-size:clamp(2.4rem,8vw,4.4rem);">Dashboard Pusat</span>
+                    </h1>
+                    <p class="text-[#f7ecd9]/80 text-xs sm:text-sm mt-3 max-w-lg font-medium leading-relaxed">Pantau villa, reservasi tamu, dan refund pembatalan Kampoeng Ulin Cikidang dalam satu tempat.</p>
+
+                    <div class="flex flex-wrap items-center gap-2.5 mt-5">
+                        <span class="inline-flex items-center gap-2 text-[11px] font-bold px-3.5 py-1.5 rounded-full border border-[#f7ecd9]/40 bg-[#f7ecd9]/10">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistem Aktif
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-[11px] font-bold px-3.5 py-1.5 rounded-full bg-[#c97b3d] text-white">
+                            {!! $svg('out', 'w-3.5 h-3.5') !!} {{ $checkoutDueToday->count() }} check-out hari ini
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-[11px] font-bold px-3.5 py-1.5 rounded-full border border-[#e8a35f]/60 text-[#e8a35f]">
+                            Pukul <b x-data="{ t: '' }" x-init="const u=()=>t=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); u(); setInterval(u,10000)" x-text="t"></b> WIB
+                        </span>
+                    </div>
                 </div>
+
+                <svg class="animate-sway absolute bottom-10 left-2 w-12 h-24 text-[#2a0e05]/50 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
+                <svg class="animate-sway absolute bottom-10 right-3 w-14 h-28 text-[#2a0e05]/50 -scale-x-100 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
+                <svg class="absolute bottom-0 left-0 w-full h-16 sm:h-24 pointer-events-none" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+                    <path fill="#6b2a14" d="M0,160C180,100 320,90 480,130C640,170 760,80 940,95C1120,110 1260,150 1440,110L1440,220L0,220Z"/>
+                    <path fill="#c97b3d" fill-opacity="0.6" d="M0,185C200,140 360,150 520,175C700,205 820,130 1000,140C1180,150 1300,190 1440,165L1440,220L0,220Z"/>
+                    <path fill="#f7ecd9" d="M0,205C240,170 420,195 640,205C860,215 1040,180 1240,195C1340,203 1400,200 1440,196L1440,220L0,220Z"/>
+                </svg>
+            </section>
+
+            {{-- ===== ALERT REFUND ===== --}}
+            @if($pendingRefundCount > 0)
+            <div class="reveal relative overflow-hidden rounded-2xl bg-[#fffaf0] border border-[#8b2611]/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="pola-kawung-gelap absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                <span class="absolute top-0 left-0 w-1.5 h-full bg-[#8b2611]" aria-hidden="true"></span>
+                <div class="relative flex items-center gap-3.5 pl-2">
+                    <span class="ping-ring w-11 h-11 rounded-full bg-[#8b2611] text-[#f7ecd9] flex items-center justify-center shrink-0">{!! $svg('warn', 'w-5 h-5') !!}</span>
+                    <div>
+                        <h4 class="text-sm font-extrabold text-[#8b2611]">Ada refund yang perlu ditransfer</h4>
+                        <p class="text-[11px] sm:text-xs text-[#6b4a3a] mt-0.5"><b>{{ $pendingRefundCount }} permohonan</b> menunggu, total <b>Rp {{ number_format($totalRefundNominal, 0, ',', '.') }}</b> (refund 100%).</p>
+                    </div>
+                </div>
+                <a href="{{ route('admin.villa.reports') }}" class="relative btn-coklat px-5 rounded-full text-xs font-bold flex items-center justify-center gap-2 shrink-0">Buka Laporan Keuangan {!! $svg('arrow', 'w-3.5 h-3.5') !!}</a>
+            </div>
             @endif
 
-            {{-- 5 CARD STATISTIK UTAMA (TERMASUK STATUS PEMBATALAN) --}}
-            <div class="w-full overflow-x-auto no-scrollbar pb-1">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 min-w-[780px] lg:min-w-0">
-                    
-                    {{-- Stat 1: Unit Villa --}}
-                    <div class="stat-card-uniform pattern-corner-circles p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group">
-                        <div class="flex justify-between items-start relative z-10">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-100/85">Total Villa</span>
-                            <div class="p-2 bg-[#F09A37]/20 backdrop-blur-md text-[#FFA842] rounded-xl border border-[#FFA842]/30 shadow-xs">
-                                <svg class="w-4 h-4 text-[#FFA842]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                            </div>
-                        </div>
-                        <div class="mt-4 relative z-10">
-                            <h3 class="text-2xl font-bold text-white">{{ DB::table('villas')->count() }} Unit</h3>
-                            <p class="text-[10px] text-cyan-100/75 font-medium mt-1">Kampoeng Ulin Resort</p>
-                        </div>
+            {{-- ===== STATISTIK UTAMA ===== --}}
+            <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                @foreach($stats as $i => [$label, $angka, $satuan, $ket, $ikon])
+                <div class="stat animate-rise rounded-[1.4rem] p-4 sm:p-5 bg-[#4a1f10] text-[#f7ecd9] border border-[#c97b3d]/30"  @style(['animation-delay: ' . (0.1 + $i * 0.08) . 's'])>
+                    <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                    <div class="tumpal-karamel absolute top-0 left-0 right-0" aria-hidden="true"></div>
+                    <div class="relative flex items-start justify-between gap-2 mt-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#e8a35f] leading-snug">{{ $label }}</span>
+                        <span class="relative w-9 h-9 flex items-center justify-center shrink-0">
+                            <span class="ring absolute inset-0 rounded-full border border-dashed border-[#e8a35f]/70"></span>
+                            <span class="w-7 h-7 rounded-full bg-[#c97b3d] text-white flex items-center justify-center">{!! $svg($ikon, 'w-3.5 h-3.5') !!}</span>
+                        </span>
                     </div>
+                    <p class="relative font-condensed font-black text-4xl sm:text-5xl leading-none mt-4"><span data-count="{{ $angka }}">{{ $angka }}</span> <span class="text-sm text-[#e8a35f] font-extrabold">{{ $satuan }}</span></p>
+                    <p class="relative text-[10px] text-[#f7ecd9]/70 font-medium mt-1.5">{{ $ket }}</p>
+                </div>
+                @endforeach
 
-                    {{-- Stat 2: Tamu Booking --}}
-                    <div class="stat-card-uniform pattern-corner-circles p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group">
-                        <div class="flex justify-between items-start relative z-10">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-100/85">Total Booking</span>
-                            <div class="p-2 bg-[#F09A37]/20 backdrop-blur-md text-[#FFA842] rounded-xl border border-[#FFA842]/30 shadow-xs">
-                                <svg class="w-4 h-4 text-[#FFA842]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
-                            </div>
-                        </div>
-                        <div class="mt-4 relative z-10">
-                            <h3 class="text-2xl font-bold text-white">{{ DB::table('villa_reservations')->count() }} Data</h3>
-                            <p class="text-[10px] text-cyan-100/75 font-medium mt-1">Seluruh riwayat tamu</p>
-                        </div>
+                <div class="stat animate-rise col-span-2 lg:col-span-1 rounded-[1.4rem] p-4 sm:p-5 bg-[#8b2611] text-[#f7ecd9] border border-[#e8a35f]/40" style="animation-delay:.42s;">
+                    <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                    <div class="tumpal-karamel absolute top-0 left-0 right-0" aria-hidden="true"></div>
+                    <div class="relative flex items-start justify-between gap-2 mt-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#f7d9b5] leading-snug">Dibatalkan (Refund)</span>
+                        <span class="relative w-9 h-9 flex items-center justify-center shrink-0">
+                            <span class="ring absolute inset-0 rounded-full border border-dashed border-[#f7ecd9]/60"></span>
+                            <span class="w-7 h-7 rounded-full bg-[#f7ecd9] text-[#8b2611] flex items-center justify-center">{!! $svg('refund', 'w-3.5 h-3.5') !!}</span>
+                        </span>
                     </div>
+                    <p class="relative font-condensed font-black text-4xl sm:text-5xl leading-none mt-4"><span data-count="{{ $cancelledReservations->count() }}">{{ $cancelledReservations->count() }}</span> <span class="text-sm text-[#f7d9b5] font-extrabold">Data</span></p>
+                    <p class="relative text-[10px] text-[#f7ecd9]/80 font-medium mt-1.5">Rp {{ number_format($totalRefundNominal, 0, ',', '.') }}</p>
+                </div>
+            </section>
 
-                    {{-- Stat 3: Tamu Menginap --}}
-                    <div class="stat-card-uniform pattern-corner-circles p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group">
-                        <div class="flex justify-between items-start relative z-10">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-100/85">Menginap Hari Ini</span>
-                            <div class="p-2 bg-[#F09A37]/20 backdrop-blur-md text-[#FFA842] rounded-xl border border-[#FFA842]/30 shadow-xs">
-                                <svg class="w-4 h-4 text-[#FFA842]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                            </div>
-                        </div>
-                        <div class="mt-4 relative z-10">
-                            <h3 class="text-2xl font-bold text-white">
-                                {{ DB::table('villa_reservations')->where('status', 'checked_in')->count() }} Tamu
+            {{-- ===== RINGKASAN KONTEN & RESTO ===== --}}
+            <section class="reveal">
+                <div class="mb-3 sm:mb-4">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-2 h-2 rotate-45 bg-[#c97b3d]"></span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#8b2611]">Konten Web</span>
+                        <span class="h-px w-10 sm:w-20 bg-gradient-to-r from-[#c97b3d] to-transparent"></span>
+                    </div>
+                    <h3 class="font-condensed font-black text-2xl sm:text-4xl leading-none">Konten &amp; Resto</h3>
+                </div>
+                <div class="flex lg:grid lg:grid-cols-6 gap-3 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 py-1 snap-x">
+                    @foreach($konten as [$nama, $jml, $sat, $ikon])
+                    <div class="card-krem group shrink-0 w-[44%] min-[480px]:w-[30%] lg:w-auto snap-start p-4 hover:border-[#c97b3d] hover:-translate-y-1 transition duration-300">
+                        <span class="w-10 h-10 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center group-hover:rotate-12 transition">{!! $svg($ikon, 'w-4 h-4') !!}</span>
+                        <p class="font-condensed font-black text-3xl leading-none mt-3"><span data-count="{{ $jml }}">{{ $jml }}</span> <span class="text-[11px] text-[#8a5a44] font-bold">{{ $sat }}</span></p>
+                        <p class="text-[11px] font-bold text-[#8a5a44] mt-1 truncate">{{ $nama }}</p>
+                    </div>
+                    @endforeach
+                </div>
+            </section>
+
+            {{-- ===== TAMU MENGINAP & KALENDER ===== --}}
+            <section class="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6">
+
+                {{-- DAFTAR TAMU --}}
+                <div class="reveal xl:col-span-2 card-krem p-4 sm:p-6 flex flex-col" x-data="{ q: '' }">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-condensed font-black text-2xl sm:text-3xl leading-none flex items-center gap-2.5">Tamu Menginap
+                                <span class="bg-[#4a1f10] text-[#e8a35f] text-[10px] px-2.5 py-0.5 rounded-full font-extrabold font-sans normal-case">{{ $activeGuests->count() }} aktif</span>
                             </h3>
-                            <p class="text-[10px] text-cyan-100/75 font-medium mt-1">Sedang check-in di unit</p>
+                            <p class="text-[11px] text-[#8a5a44] mt-1 font-medium">Tamu yang sedang check-in di resort</p>
                         </div>
+                        <label class="relative sm:w-56">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a5a44]">{!! $svg('search', 'w-4 h-4') !!}</span>
+                            <input type="search" x-model="q" placeholder="Cari tamu, villa, kode…" class="w-full h-10 pl-9 pr-3 rounded-full text-base sm:text-xs font-semibold bg-[#f7ecd9] border border-[#e3cfae] focus:border-[#c97b3d] focus:outline-none placeholder:text-[#8a5a44]/70">
+                        </label>
                     </div>
 
-                    {{-- Stat 4: Perlu Konfirmasi --}}
-                    <div class="stat-card-uniform pattern-corner-circles p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group">
-                        <div class="flex justify-between items-start relative z-10">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-100/85">Perlu Konfirmasi</span>
-                            <div class="p-2 bg-[#F09A37]/20 backdrop-blur-md text-[#FFA842] rounded-xl border border-[#FFA842]/30 shadow-xs">
-                                <svg class="w-4 h-4 text-[#FFA842]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    @if($checkoutDueToday->count() > 0)
+                    <div class="mb-3 flex items-center gap-2.5 rounded-2xl bg-[#f7ecd9] border border-[#c97b3d]/50 px-3.5 py-2.5 text-[11px] sm:text-xs font-bold text-[#8b2611]">
+                        <span class="animate-pulse shrink-0">{!! $svg('warn', 'w-4 h-4 text-[#c97b3d]') !!}</span>
+                        <span>{{ $checkoutDueToday->count() }} tamu dijadwalkan check-out hari ini atau sudah lewat.</span>
+                    </div>
+                    @endif
+
+                    <div class="space-y-2.5 max-h-[34rem] overflow-y-auto no-scrollbar -mr-1 pr-1">
+                        @forelse($activeGuests as $guest)
+                        @php
+                            $kode = $kodeFn($guest);
+                            $co = \Carbon\Carbon::parse($guest->check_out);
+                            [$badge, $cls] = $co->isToday() ? ['Check-Out Hari Ini', 'bg-[#c97b3d] text-white'] : ($co->isPast() ? ['Overdue', 'bg-[#8b2611] text-[#f7ecd9]'] : ['Menginap', 'bg-[#4a1f10] text-[#e8a35f]']);
+                        @endphp
+                        <div x-show="!q || $el.dataset.s.includes(q.toLowerCase())" data-s="{{ strtolower($guest->guest_name . ' ' . $guest->villa_name . ' ' . $kode) }}"
+                             class="group relative overflow-hidden rounded-2xl bg-[#f7ecd9]/60 border border-[#e3cfae] hover:border-[#c97b3d] p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center gap-3 transition">
+                            <span class="absolute left-0 top-0 h-full w-1 bg-[#c97b3d] opacity-60 group-hover:opacity-100 transition" aria-hidden="true"></span>
+                            <div class="flex items-center gap-3 min-w-0 flex-1 pl-1.5">
+                                <span class="w-10 h-10 rounded-full bg-[#4a1f10] text-[#e8a35f] font-condensed font-extrabold flex items-center justify-center shrink-0">{{ strtoupper(substr($guest->guest_name, 0, 2)) }}</span>
+                                <div class="min-w-0">
+                                    <p class="font-extrabold text-sm truncate">{{ $guest->guest_name }}</p>
+                                    <p class="text-[11px] text-[#8a5a44] font-semibold truncate">{{ $guest->villa_name }} &bull; <span class="font-mono">{{ $kode }}</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] font-bold pl-1.5 sm:pl-0 sm:shrink-0">
+                                <span class="px-2.5 py-1 rounded-full bg-[#fffaf0] border border-[#e3cfae]">{{ \Carbon\Carbon::parse($guest->check_in)->format('d M') }}</span>
+                                <span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>
+                                <span class="px-2.5 py-1 rounded-full bg-[#fffaf0] border border-[#e3cfae]">{{ $co->format('d M Y') }}</span>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-2 pl-1.5 sm:pl-0 sm:shrink-0">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold {{ $cls }}">{{ $badge }}</span>
+                                <form action="{{ route('admin.villa.reservation.checkout', $guest->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin memproses check-out untuk tamu ini?');">
+                                    @csrf
+                                    <button type="submit" class="btn-karamel px-4 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">{!! $svg('out', 'w-3.5 h-3.5') !!} Check-Out</button>
+                                </form>
                             </div>
                         </div>
-                        <div class="mt-4 relative z-10">
-                            <h3 class="text-2xl font-bold text-white">{{ DB::table('villa_reservations')->where('status', 'pending')->count() }} Respon</h3>
-                            <p class="text-[10px] text-cyan-100/75 font-medium mt-1">Menunggu validasi bayar</p>
+                        @empty
+                        <div class="py-10 text-center rounded-2xl border border-dashed border-[#c97b3d]/50">
+                            <p class="font-script text-xl text-[#8a5a44]">Villa sedang sepi</p>
+                            <p class="text-xs text-[#8a5a44] font-medium">Tidak ada tamu yang menginap hari ini.</p>
                         </div>
+                        @endforelse
                     </div>
-
-                    {{-- Stat 5: Pembatalan & Refund --}}
-                    <div class="stat-card-uniform pattern-corner-circles p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group border border-rose-400/30">
-                        <div class="flex justify-between items-start relative z-10">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-200">Dibatalkan (Refund)</span>
-                            <div class="p-2 bg-rose-500/30 backdrop-blur-md text-rose-200 rounded-xl border border-rose-300/40 shadow-xs">
-                                <svg class="w-4 h-4 text-rose-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 15v-1a4 4 0 00-4-4H4m0 0l3-3m-3 3l3 3m5 4v1a3 3 0 003 3h6a3 3 0 003-3V7a3 3 0 00-3-3h-6a3 3 0 00-3 3v1"/></svg>
-                            </div>
-                        </div>
-                        <div class="mt-4 relative z-10">
-                            <h3 class="text-2xl font-bold text-rose-300">{{ $cancelledReservations->count() }} Data</h3>
-                            <p class="text-[10px] text-rose-200/80 font-medium mt-1">Rp {{ number_format($totalRefundNominal, 0, ',', '.') }}</p>
-                        </div>
-                    </div>
-
                 </div>
-            </div>
 
-            {{-- TAMBAHAN INFORMASI RESTORAN --}}
-            <div class="w-full overflow-x-auto no-scrollbar pb-1">
-                <div class="flex lg:grid lg:grid-cols-3 gap-4 flex-nowrap w-full">
-                    
-                    <div class="card-clean p-5 flex items-center gap-4 bg-white w-[260px] lg:w-auto shrink-0 rounded-2xl">
-                        <div class="p-3 bg-[#FFF2E5] text-[#F09A37] rounded-2xl shadow-xs border border-[#fde4d0]">
-                            <svg class="w-6 h-6 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                        </div>
+                {{-- KALENDER OKUPANSI (interaktif) --}}
+                <div class="reveal relative overflow-hidden rounded-[1.4rem] bg-[#4a1f10] text-[#f7ecd9] p-4 sm:p-5 border border-[#c97b3d]/40 flex flex-col"
+                     x-data="kalender(@js($bookedList))">
+                    <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+                    <div class="tumpal-karamel absolute top-0 left-0 right-0" aria-hidden="true"></div>
+                    <svg class="animate-sway absolute -bottom-2 -right-1 w-12 h-24 text-[#f7ecd9]/10 -scale-x-100 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
+
+                    <div class="relative flex items-center justify-between mt-2 mb-4">
                         <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#0F3843]/60">Total Menu Resto</span>
-                            <h3 class="text-xl font-black text-[#0F3843] mt-0.5">{{ Schema::hasTable('resto_menus') ? DB::table('resto_menus')->count() : 0 }} Menu</h3>
-                            <p class="text-[10px] text-[#0F3843]/40 font-medium">Hidangan & minuman aktif</p>
+                            <h3 class="font-condensed font-black text-2xl leading-none">Kalender Okupansi</h3>
+                            <p class="text-[11px] text-[#e8a35f] font-bold mt-1" x-text="label + ' • ' + terisi + ' hari terisi'"></p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button @click="geser(-1)" class="w-8 h-8 rounded-full border border-[#f7ecd9]/40 hover:bg-[#f7ecd9]/15 flex items-center justify-center cursor-pointer" aria-label="Bulan sebelumnya">{!! $svg('left', 'w-3.5 h-3.5') !!}</button>
+                            <button @click="geser(1)" class="w-8 h-8 rounded-full border border-[#f7ecd9]/40 hover:bg-[#f7ecd9]/15 flex items-center justify-center cursor-pointer" aria-label="Bulan berikutnya">{!! $svg('right', 'w-3.5 h-3.5') !!}</button>
                         </div>
                     </div>
 
-                    <div class="card-clean p-5 flex items-center gap-4 bg-[#FFF2E5] border-[#fde4d0] w-[260px] lg:w-auto shrink-0 rounded-2xl">
-                        <div class="p-3 bg-[#FFA842]/20 text-[#F09A37] rounded-2xl shadow-xs border border-[#FFA842]/30">
-                            <svg class="w-6 h-6 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                        </div>
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-amber-900/70">Menu Paket</span>
-                            <h3 class="text-xl font-black text-[#0F3843] mt-0.5">{{ Schema::hasTable('resto_packages') ? DB::table('resto_packages')->count() : (Schema::hasTable('resto_menus') ? DB::table('resto_menus')->where('is_promo', 1)->count() : 0) }} Paket</h3>
-                            <p class="text-[10px] text-amber-900/60 font-medium">Paket spesial kuliner</p>
-                        </div>
+                    <div class="relative grid grid-cols-7 gap-1.5 text-center text-[10px] font-extrabold text-[#e8a35f] mb-2 uppercase tracking-wider">
+                        <template x-for="h in ['Min','Sen','Sel','Rab','Kam','Jum','Sab']"><div x-text="h"></div></template>
+                    </div>
+                    <div class="relative grid grid-cols-7 gap-1.5 text-center text-[11px]">
+                        <template x-for="c in sel" :key="c.key">
+                            <div class="aspect-square rounded-xl flex items-center justify-center relative transition"
+                                 :class="c.today ? 'bg-[#c97b3d] text-white font-black' : (c.luar ? 'text-[#f7ecd9]/25' : (c.isi ? 'bg-[#f7ecd9]/15 text-[#f7ecd9] font-bold' : 'bg-[#f7ecd9]/5 text-[#f7ecd9] font-semibold hover:bg-[#f7ecd9]/12'))"
+                                 :title="c.isi ? 'Ada tamu menginap' : ''">
+                                <span x-text="c.d"></span>
+                                <span x-show="c.isi && !c.luar" class="absolute bottom-1 w-1 h-1 rotate-45" :class="c.today ? 'bg-white' : 'bg-[#e8a35f]'"></span>
+                            </div>
+                        </template>
                     </div>
 
-                    <div class="card-clean p-5 flex items-center gap-4 bg-white w-[260px] lg:w-auto shrink-0 rounded-2xl">
-                        <div class="p-3 bg-[#FFF2E5] text-[#F09A37] rounded-2xl shadow-xs border border-[#fde4d0]">
-                            <svg class="w-6 h-6 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                        </div>
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#0F3843]/60">Menu Promo Aktif</span>
-                            <h3 class="text-xl font-black text-[#0F3843] mt-0.5">{{ Schema::hasTable('resto_menus') ? DB::table('resto_menus')->where('is_promo', 1)->count() : 0 }} Menu</h3>
-                            <p class="text-[10px] text-[#0F3843]/40 font-medium">Sedang diskon khusus</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- 🌟 SEKSI KELOLA WEB BERANDA --}}
-            <div class="w-full">
-                <div class="mb-3 px-1">
-                    <h3 class="text-sm sm:text-base font-circular font-bold text-[#0F3843]">Kelola Konten & Informasi Web</h3>
-                    <p class="text-[11px] text-[#0F3843]/60">Ringkasan modul pengelolaan halaman utama website publik</p>
-                </div>
-                <div class="w-full overflow-x-auto no-scrollbar pb-1">
-                    <div class="flex lg:grid lg:grid-cols-5 gap-4 flex-nowrap w-full">
-                        
-                        {{-- Modul Berita --}}
-                        <div class="card-clean p-4 flex flex-col justify-between bg-white w-[200px] lg:w-auto shrink-0 rounded-2xl border border-[#dbe6ea]">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="p-2.5 bg-[#FFF2E5] text-[#F09A37] rounded-xl shadow-xs border border-[#fde4d0]">
-                                    <svg class="w-5 h-5 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                                </div>
-                                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Aktif</span>
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3843]/60 block">Berita / Artikel</span>
-                                <h4 class="text-base font-black text-[#0F3843] mt-0.5">{{ Schema::hasTable('beritas') ? DB::table('beritas')->count() : (Schema::hasTable('news') ? DB::table('news')->count() : 0) }} Postingan</h4>
-                                <p class="text-[10px] text-[#0F3843]/50 mt-1 truncate">Informasi & pengumuman resort</p>
-                            </div>
-                        </div>
-
-                        {{-- Modul Fasilitas --}}
-                        <div class="card-clean p-4 flex flex-col justify-between bg-white w-[200px] lg:w-auto shrink-0 rounded-2xl border border-[#dbe6ea]">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="p-2.5 bg-[#FFF2E5] text-[#F09A37] rounded-xl shadow-xs border border-[#fde4d0]">
-                                    <svg class="w-5 h-5 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                </div>
-                                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Aktif</span>
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3843]/60 block">Fasilitas Resort</span>
-                                <h4 class="text-base font-black text-[#0F3843] mt-0.5">{{ Schema::hasTable('fasilitas') ? DB::table('fasilitas')->count() : (Schema::hasTable('facilities') ? DB::table('facilities')->count() : 0) }} Item</h4>
-                                <p class="text-[10px] text-[#0F3843]/50 mt-1 truncate">Fasilitas umum & pendukung</p>
-                            </div>
-                        </div>
-
-                        {{-- Modul Paket Aktivitas --}}
-                        <div class="card-clean p-4 flex flex-col justify-between bg-white w-[200px] lg:w-auto shrink-0 rounded-2xl border border-[#dbe6ea]">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="p-2.5 bg-[#FFF2E5] text-[#F09A37] rounded-xl shadow-xs border border-[#fde4d0]">
-                                    <svg class="w-5 h-5 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Aktif</span>
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3843]/60 block">Paket Aktivitas</span>
-                                <h4 class="text-base font-black text-[#0F3843] mt-0.5">{{ Schema::hasTable('paket_aktivitas') ? DB::table('paket_aktivitas')->count() : (Schema::hasTable('activities') ? DB::table('activities')->count() : 0) }} Paket</h4>
-                                <p class="text-[10px] text-[#0F3843]/50 mt-1 truncate">Wahana & kegiatan wisata</p>
-                            </div>
-                        </div>
-
-                        {{-- Modul Tentang Kami --}}
-                        <div class="card-clean p-4 flex flex-col justify-between bg-white w-[200px] lg:w-auto shrink-0 rounded-2xl border border-[#dbe6ea]">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="p-2.5 bg-[#FFF2E5] text-[#F09A37] rounded-xl shadow-xs border border-[#fde4d0]">
-                                    <svg class="w-5 h-5 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Publik</span>
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3843]/60 block">Tentang Kami</span>
-                                <h4 class="text-base font-black text-[#0F3843] mt-0.5">Profil Web</h4>
-                                <p class="text-[10px] text-[#0F3843]/50 mt-1 truncate">Informasi & sejarah resort</p>
-                            </div>
-                        </div>
-
-                        {{-- Modul Tiket & Jam --}}
-                        <div class="card-clean p-4 flex flex-col justify-between bg-white w-[200px] lg:w-auto shrink-0 rounded-2xl border border-[#dbe6ea]">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="p-2.5 bg-[#FFF2E5] text-[#F09A37] rounded-xl shadow-xs border border-[#fde4d0]">
-                                    <svg class="w-5 h-5 text-[#F09A37]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-                                </div>
-                                <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">Jadwal</span>
-                            </div>
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3843]/60 block">Tiket & Jam</span>
-                                <h4 class="text-base font-black text-[#0F3843] mt-0.5">Operasional</h4>
-                                <p class="text-[10px] text-[#0F3843]/50 mt-1 truncate">Tarif masuk & jam buka</p>
-                            </div>
-                        </div>
-
+                    <div class="relative mt-auto pt-4 flex items-center justify-between text-[10px] text-[#f7ecd9]/70 font-medium">
+                        <span class="flex items-center gap-1.5 mt-3"><span class="w-2 h-2 rotate-45 bg-[#e8a35f]"></span>Terisi tamu</span>
+                        <button @click="balik()" class="mt-3 font-bold text-[#e8a35f] hover:underline cursor-pointer">Hari ini</button>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            {{-- 📋 TABEL TAMU MENGINAP & 📅 KALENDER OKUPANSI --}}
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                @php
-                    $activeGuests = DB::table('villa_reservations')
-                        ->join('users', 'villa_reservations.user_id', '=', 'users.id')
-                        ->join('villas', 'villa_reservations.villa_id', '=', 'villas.id')
-                        ->select('villa_reservations.*', 'users.name as guest_name', 'villas.name as villa_name')
-                        ->where('villa_reservations.status', 'checked_in')
-                        ->get();
-                @endphp
-
-                <div class="card-clean p-4 sm:p-6 shadow-xs lg:col-span-2 flex flex-col">
+            {{-- ===== PEMBATALAN & REFUND ===== --}}
+            <section class="reveal card-krem p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
                     <div>
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-                            <div>
-                                <h3 class="text-sm sm:text-base font-bold text-[#0F3843] flex items-center gap-2">
-                                    <span>Tamu Menginap Saat Ini</span>
-                                    <span class="bg-[#0F3843] text-white text-[10px] px-2 py-0.5 rounded-full font-bold">{{ $activeGuests->count() }} Aktif</span>
-                                </h3>
-                                <p class="text-[11px] text-[#0F3843]/60">Daftar tamu yang sedang check-in di resort</p>
-                            </div>
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="w-2 h-2 rotate-45 bg-[#8b2611]"></span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#8b2611]">Pengembalian Dana</span>
+                            <span class="h-px w-10 sm:w-20 bg-gradient-to-r from-[#8b2611] to-transparent"></span>
+                        </div>
+                        <h3 class="font-condensed font-black text-2xl sm:text-4xl leading-none">Pembatalan Terkini</h3>
+                        <p class="text-[11px] text-[#8a5a44] mt-1 font-medium">{{ $cancelledReservations->count() }} permohonan, refund 100% ke rekening tamu</p>
+                    </div>
+                    <div class="sm:text-right rounded-2xl bg-[#f7ecd9] border border-[#e3cfae] px-4 py-2">
+                        <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8a5a44]">Total beban refund</p>
+                        <p class="font-condensed font-black text-2xl text-[#8b2611] leading-tight">Rp {{ number_format($totalRefundNominal, 0, ',', '.') }}</p>
+                    </div>
+                </div>
 
-                            @php
-                                $checkoutDueToday = $activeGuests->filter(function($reservation) {
-                                    return \Carbon\Carbon::parse($reservation->check_out)->isToday() || \Carbon\Carbon::parse($reservation->check_out)->isPast();
-                                });
-                            @endphp
-
-                            @if($checkoutDueToday->count() > 0)
-                                <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-pulse">
-                                    <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                    <span>Perhatian: Ada {{ $checkoutDueToday->count() }} tamu yang jadwal check-outnya hari ini atau telah lewat!</span>
-                                </div>
+                <div class="space-y-2.5">
+                    @forelse($cancelledReservations->take(5) as $c)
+                    @php
+                        $kodeC = $kodeFn($c);
+                        $infoBatal = !empty($c->pembatalan) ? (is_array($c->pembatalan) ? $c->pembatalan : json_decode($c->pembatalan, true)) : null;
+                        $selesai = isset($infoBatal['status_refund']) && $infoBatal['status_refund'] === 'selesai';
+                    @endphp
+                    <div class="relative overflow-hidden rounded-2xl bg-[#f7ecd9]/60 border border-[#e3cfae] hover:border-[#8b2611]/50 p-3 sm:p-3.5 grid grid-cols-1 sm:grid-cols-[1.2fr_1fr_1fr_auto] items-center gap-2.5 sm:gap-4 transition">
+                        <span class="absolute left-0 top-0 h-full w-1 {{ $selesai ? 'bg-emerald-600' : 'bg-[#8b2611]' }}" aria-hidden="true"></span>
+                        <div class="pl-2 min-w-0">
+                            <p class="font-extrabold text-sm truncate">{{ $c->guest_name }}</p>
+                            <p class="text-[11px] text-[#8a5a44] font-semibold truncate">{{ $c->villa_name }} &bull; <span class="font-mono">{{ $kodeC }}</span></p>
+                        </div>
+                        <div class="pl-2 sm:pl-0 min-w-0">
+                            @if($infoBatal)
+                                <p class="font-mono font-bold text-xs truncate">{{ $infoBatal['bank'] ?? '-' }} &bull; {{ $infoBatal['no_rekening'] ?? '-' }}</p>
+                                <p class="text-[10px] text-[#8a5a44] truncate">a.n {{ $infoBatal['atas_nama'] ?? '-' }}</p>
+                            @else
+                                <p class="text-[11px] italic text-[#8a5a44]">Data rekening tidak tersedia</p>
                             @endif
                         </div>
+                        <div class="pl-2 sm:pl-0 flex sm:block items-center justify-between gap-2">
+                            <p class="font-condensed font-black text-xl text-[#8b2611] leading-none">Rp {{ number_format($c->total_price, 0, ',', '.') }}</p>
+                            <span class="inline-block mt-0 sm:mt-1 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase {{ $selesai ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#c97b3d] text-white' }}">{{ $selesai ? '✓ Sudah ditransfer' : 'Menunggu transfer' }}</span>
+                        </div>
+                        <div class="pl-2 sm:pl-0 sm:text-right">
+                            <button type="button"
+                                    @click="selectedRefund = {{ json_encode(['id' => $c->id, 'code' => $kodeC, 'name' => $c->guest_name, 'villa' => $c->villa_name, 'total' => number_format($c->total_price, 0, ',', '.'), 'info' => $infoBatal]) }}"
+                                    class="btn-coklat w-full sm:w-auto px-4 rounded-full text-[11px] font-bold cursor-pointer">Detail Refund</button>
+                        </div>
                     </div>
-                    
-                    <div class="overflow-x-auto no-scrollbar w-full mt-2">
-                        <table class="w-full text-left text-xs whitespace-nowrap sm:whitespace-normal">
-                            <thead>
-                                <tr class="border-b border-cyan-100 text-[#0F3843]/60 font-bold uppercase tracking-wider">
-                                    <th class="py-3 px-2">Kode Booking</th>
-                                    <th class="py-3 px-2">Nama Tamu</th>
-                                    <th class="py-3 px-2">Nama Villa</th>
-                                    <th class="py-3 px-2">Add-on / Paket</th>
-                                    <th class="py-3 px-2">Check-In</th>
-                                    <th class="py-3 px-2">Check-Out</th>
-                                    <th class="py-3 px-2 text-center">Status</th>
-                                    <th class="py-3 px-2 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-cyan-50 font-medium text-[#0F3843]">
-                                @forelse($activeGuests as $guest)
-                                    @php
-                                        $rawCodeAdmin = $guest->booking_code ?? $guest->code ?? ('RES-' . str_pad($guest->id, 5, '0', STR_PAD_LEFT));
-                                        $kodeBookingAdmin = str_starts_with(strtoupper($rawCodeAdmin), 'KUC-') ? $rawCodeAdmin : 'KUC-' . ltrim($rawCodeAdmin, 'KUC-');
-                                    @endphp
-                                    <td class="py-3 px-2">
-                                        <span class="font-mono font-extrabold text-[#d97706] bg-cyan-50 px-2.5 py-1 rounded-xl text-[11px] border border-cyan-200 inline-block">
-                                            {{ $kodeBookingAdmin }}
-                                        </span>
-                                    </td>
-                                        <td class="py-3 px-2 font-bold flex items-center gap-1.5">
-                                            <span class="w-6 h-6 rounded-full bg-cyan-50 text-[#0F3843] flex items-center justify-center text-[9px] font-bold border border-cyan-200 shrink-0">
-                                                {{ strtoupper(substr($guest->guest_name, 0, 2)) }}
-                                            </span>
-                                            <span class="truncate max-w-[90px] sm:max-w-none">{{ $guest->guest_name }}</span>
-                                        </td>
-                                        <td class="py-3 px-2 font-semibold text-[#0F3843] truncate max-w-[100px] sm:max-w-none">{{ $guest->villa_name }}</td>
-                                        
-                                        <td class="py-3 px-2 text-xs">
-                                            @if(!empty($guestAddons) && is_array($guestAddons))
-                                                <div class="flex flex-wrap gap-1">
-                                                    @foreach($guestAddons as $addon)
-                                                        <span class="bg-cyan-50 text-[#0F3843] border border-cyan-200 px-2 py-0.5 rounded-md font-bold text-[10px]">
-                                                            ✓ {{ ucwords(str_replace('_', ' ', $addon)) }}
-                                                        </span>
-                                                    @endforeach
-                                                </div>
-                                            @else
-                                                <span class="text-[#0F3843]/40 italic text-[10px]">Tanpa Tambahan</span>
-                                            @endif
-                                        </td>
-
-                                        <td class="py-3 px-2 text-[#0F3843]/60">{{ \Carbon\Carbon::parse($guest->check_in)->format('d M Y') }}</td>
-                                        <td class="py-3 px-2 text-[#0F3843] font-bold">{{ \Carbon\Carbon::parse($guest->check_out)->format('d M Y') }}</td>
-                                        <td class="py-3 px-2 text-center">
-                                            @if(\Carbon\Carbon::parse($guest->check_out)->isToday())
-                                                <span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md text-[9px] font-bold inline-block">Check-Out Hari Ini</span>
-                                            @elseif(\Carbon\Carbon::parse($guest->check_out)->isPast())
-                                                <span class="bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md text-[9px] font-bold inline-block">Overdue</span>
-                                            @else
-                                                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md text-[9px] font-bold inline-block">Menginap</span>
-                                            @endif
-                                        </td>
-                                        <td class="py-3 px-2 text-right">
-                                            <form action="{{ route('admin.villa.reservation.checkout', $guest->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin memproses check-out untuk tamu ini?');" class="inline">
-                                                @csrf
-                                                <button type="submit" class="bg-[#0F3843] hover:bg-[#12414C] text-white px-3 py-1.5 rounded-xl font-bold shadow-xs transition inline-flex items-center gap-1 text-[10px] cursor-pointer whitespace-nowrap">
-                                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                                    <span>Check-Out</span>
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="8" class="text-center py-6 text-[#0F3843]/50 font-medium">
-                                            Tidak ada tamu yang sedang menginap hari ini.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                    @empty
+                    <div class="py-10 text-center rounded-2xl border border-dashed border-[#c97b3d]/50">
+                        <p class="font-script text-xl text-[#8a5a44]">Belum ada pembatalan</p>
+                        <p class="text-xs text-[#8a5a44] font-medium">Tidak ada data pembatalan reservasi terkini.</p>
                     </div>
+                    @endforelse
                 </div>
+            </section>
 
-                {{-- 📅 KALENDER OKUPANSI --}}
-                @php
-                    use Carbon\Carbon;
-                    $currentMonth = Carbon::now();
-                    $daysInMonth = $currentMonth->daysInMonth;
-                    $firstDayOfWeek = $currentMonth->copy()->startOfMonth()->dayOfWeek;
-
-                    $reservationsDates = DB::table('villa_reservations')
-                        ->whereIn('status', ['confirmed', 'checked_in'])
-                        ->select('check_in', 'check_out')
-                        ->get();
-
-                    $bookedDates = [];
-                    foreach($reservationsDates as $res) {
-                        $period = Carbon::parse($res->check_in)->toPeriod($res->check_out);
-                        foreach ($period as $date) {
-                            $bookedDates[$date->format('Y-m-d')] = true;
-                        }
-                    }
-                @endphp
-
-                <div class="card-clean p-5 shadow-xs flex flex-col justify-between !bg-[#0F3843] pattern-corner-circles text-white border-white/15">
-                    <div>
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-sm font-bold text-white">Kalender Okupansi</h3>
-                            <span class="text-[10px] font-bold text-[#f59e0b] bg-white/10 px-2.5 py-1 rounded-xl border border-white/25">
-                                {{ $currentMonth->translatedFormat('F Y') }}
-                            </span>
-                        </div>
-
-                        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-cyan-100/70 mb-2 uppercase tracking-wider">
-                            <div>SUN</div>
-                            <div>MON</div>
-                            <div>TUE</div>
-                            <div>WED</div>
-                            <div>THU</div>
-                            <div>FRI</div>
-                            <div>SAT</div>
-                        </div>
-
-                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px]">
-                            @for ($i = 0; $i < $firstDayOfWeek; $i++)
-                                @php
-                                    $prevMonthDay = $currentMonth->copy()->startOfMonth()->subDays($firstDayOfWeek - $i);
-                                @endphp
-                                <div class="aspect-square rounded-xl flex items-center justify-center text-white/30 font-normal opacity-40 select-none">
-                                    {{ $prevMonthDay->format('d') }}
-                                </div>
-                            @endfor
-
-                            @for ($day = 1; $day <= $daysInMonth; $day++)
-                                @php
-                                    $dateObj = $currentMonth->copy()->day($day);
-                                    $dateString = $dateObj->format('Y-m-d');
-                                    $isBooked = isset($bookedDates[$dateString]);
-                                    $isToday = Carbon::today()->format('Y-m-d') === $dateString;
-                                @endphp
-
-                                <div class="aspect-square rounded-xl flex flex-col items-center justify-center relative transition {{ $isToday ? 'bg-[#d97706] text-white font-black shadow-sm' : 'bg-white/5 text-white font-semibold hover:bg-white/10' }}">
-                                    <span>{{ $dateObj->format('d') }}</span>
-                                    @if($isBooked)
-                                        <span class="absolute bottom-1 w-1 h-1 rounded-full {{ $isToday ? 'bg-white' : 'bg-[#d97706]' }} shadow-xs" title="Ada tamu menginap"></span>
-                                    @endif
-                                </div>
-                            @endfor
-
-                            @php
-                                $totalCellsBefore = $firstDayOfWeek + $daysInMonth;
-                                $remainingCells = $totalCellsBefore <= 35 ? (35 - $totalCellsBefore) : (42 - $totalCellsBefore);
-                            @endphp
-
-                            @for ($nextDay = 1; $nextDay <= $remainingCells; $nextDay++)
-                                <div class="aspect-square rounded-xl flex items-center justify-center text-white/30 font-normal opacity-30 select-none">
-                                    {{ str_pad($nextDay, 2, '0', STR_PAD_LEFT) }}
-                                </div>
-                            @endfor
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-[10px] text-cyan-100/70 font-medium">
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-[#d97706] inline-block"></span>
-                            <span>Tanggal Terisi Tamu</span>
-                        </span>
-                        <span class="text-[#f59e0b] font-bold">Real-time DB</span>
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- 📑 TABEL KHUSUS: DAFTAR PEMBATALAN RESERVASI TERKINI --}}
-            <div class="card-clean p-4 sm:p-6 shadow-xs flex flex-col bg-white border border-rose-100">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-bold text-rose-950 flex items-center gap-2">
-                            <span>Daftar Pembatalan & Pengajuan Refund Tamu</span>
-                            <span class="bg-rose-100 text-rose-800 text-[10px] px-2 py-0.5 rounded-full font-bold">{{ $cancelledReservations->count() }} Permohonan</span>
-                        </h3>
-                        <p class="text-[11px] text-stone-500">Daftar transaksi yang dibatalkan oleh tamu berserta rekening pengembalian dana 100%.</p>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-[10px] text-stone-400 font-bold block">Total Beban Refund:</span>
-                        <span class="text-sm font-black text-rose-600 font-ticket">Rp {{ number_format($totalRefundNominal, 0, ',', '.') }}</span>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto no-scrollbar w-full">
-                    <table class="w-full text-left text-xs whitespace-nowrap sm:whitespace-normal">
-                        <thead>
-                            <tr class="border-b border-rose-100 bg-rose-50/50 text-rose-900 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="py-3 px-3">Kode Booking</th>
-                                <th class="py-3 px-3">Nama Tamu</th>
-                                <th class="py-3 px-3">Unit Villa</th>
-                                <th class="py-3 px-3">Nominal Refund</th>
-                                <th class="py-3 px-3">Rekening Tamu</th>
-                                <th class="py-3 px-3 text-center">Status Refund</th>
-                                <th class="py-3 px-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-rose-50 font-medium text-stone-700">
-                            @forelse($cancelledReservations->take(5) as $cancelItem)
-                                @php
-                                    $rawCode = $cancelItem->booking_code ?? $cancelItem->code ?? ('RES-' . str_pad($cancelItem->id, 5, '0', STR_PAD_LEFT));
-                                    $kodeBooking = str_starts_with(strtoupper($rawCode), 'KUC-') ? $rawCode : 'KUC-' . ltrim($rawCode, 'KUC-');
-                                    $infoBatal = !empty($cancelItem->pembatalan) ? (is_array($cancelItem->pembatalan) ? $cancelItem->pembatalan : json_decode($cancelItem->pembatalan, true)) : null;
-                                    $isRefundDone = isset($infoBatal['status_refund']) && $infoBatal['status_refund'] === 'selesai';
-                                @endphp
-                                <tr class="hover:bg-rose-50/30 transition">
-                                    <td class="py-3 px-3">
-                                        <span class="font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-[10px] border border-rose-200 inline-block">
-                                            {{ $kodeBooking }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-3 font-bold text-stone-900">
-                                        {{ $cancelItem->guest_name }}
-                                    </td>
-                                    <td class="py-3 px-3 font-semibold text-[#0F3843]">
-                                        {{ $cancelItem->villa_name }}
-                                    </td>
-                                    <td class="py-3 px-3 font-bold text-rose-700 font-ticket">
-                                        Rp {{ number_format($cancelItem->total_price, 0, ',', '.') }}
-                                    </td>
-                                    <td class="py-3 px-3">
-                                        @if($infoBatal)
-                                            <span class="font-mono font-bold text-blue-700 text-[11px]">{{ $infoBatal['bank'] ?? '-' }} - {{ $infoBatal['no_rekening'] ?? '-' }}</span>
-                                            <span class="block text-[10px] text-stone-500">a.n {{ $infoBatal['atas_nama'] ?? '-' }}</span>
-                                        @else
-                                            <span class="text-stone-400 italic text-[11px]">Data tidak tersedia</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 px-3 text-center">
-                                        @if($isRefundDone)
-                                            <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[9px] font-black px-2 py-0.5 rounded-md uppercase inline-block">
-                                                ✓ Selesai Ditransfer
-                                            </span>
-                                        @else
-                                            <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-black px-2 py-0.5 rounded-md uppercase inline-block">
-                                                Menunggu Transfer
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 px-3 text-right">
-                                        <button type="button" 
-                                                @click="selectedRefund = {{ json_encode(['id' => $cancelItem->id, 'code' => $kodeBooking, 'name' => $cancelItem->guest_name, 'villa' => $cancelItem->villa_name, 'total' => number_format($cancelItem->total_price, 0, ',', '.'), 'info' => $infoBatal]) }}" 
-                                                class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[10px] shadow-2xs transition cursor-pointer">
-                                            Detail Refund
-                                        </button>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="text-center py-6 text-stone-400 italic text-xs">
-                                        Tidak ada data pembatalan reservasi terkini.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {{-- MODAL POPUP DETAIL REFUND PEMBATALAN & FORM KONFIRMASI TRANSFER --}}
-            <div x-show="selectedRefund !== null" x-cloak class="fixed inset-0 z-[9999] flex items-center justify-center bg-stone-900/50 backdrop-blur-sm p-4">
-                <div @click.outside="selectedRefund = null" class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl border border-stone-100">
-                    <div class="flex items-center justify-between border-b border-stone-100 pb-3">
-                        <div>
-                            <h3 class="font-extrabold text-sm text-stone-900">Data Rekening Pengembalian Dana</h3>
-                            <p class="text-[10px] text-stone-400 font-mono" x-text="selectedRefund?.code"></p>
-                        </div>
-                        <button @click="selectedRefund = null" class="text-stone-400 hover:text-stone-700 font-bold cursor-pointer">✕</button>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-0.5">
-                        <span class="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">Total Refund 100% Wajib Ditransfer:</span>
-                        <p class="text-xl font-black font-ticket text-emerald-800" x-text="'Rp ' + selectedRefund?.total"></p>
-                    </div>
-
-                    <div class="space-y-2.5 text-xs bg-[#FFF2E5]/50 p-4 rounded-2xl border border-amber-200/60">
-                        <div class="flex justify-between border-b border-stone-200/60 pb-1.5">
-                            <span class="text-stone-500 font-medium">Tamu / Pemesan:</span>
-                            <span class="font-bold text-stone-800" x-text="selectedRefund?.name"></span>
-                        </div>
-                        <div class="flex justify-between border-b border-stone-200/60 pb-1.5">
-                            <span class="text-stone-500 font-medium">Unit Villa:</span>
-                            <span class="font-bold text-[#0F3843]" x-text="selectedRefund?.villa"></span>
-                        </div>
-                        <div class="flex justify-between border-b border-stone-200/60 pb-1.5">
-                            <span class="text-stone-500 font-medium">Bank / E-Wallet:</span>
-                            <span class="font-bold text-stone-800" x-text="selectedRefund?.info?.bank ?? '-'"></span>
-                        </div>
-                        <div class="flex justify-between border-b border-stone-200/60 pb-1.5">
-                            <span class="text-stone-500 font-medium">Nomor Rekening:</span>
-                            <span class="font-mono font-bold text-blue-700 text-sm select-all" x-text="selectedRefund?.info?.no_rekening ?? '-'"></span>
-                        </div>
-                        <div class="flex justify-between border-b border-stone-200/60 pb-1.5">
-                            <span class="text-stone-500 font-medium">Atas Nama:</span>
-                            <span class="font-bold text-stone-800" x-text="selectedRefund?.info?.atas_nama ?? '-'"></span>
-                        </div>
-                        <div class="flex justify-between border-b border-stone-200/60 pb-1.5">
-                            <span class="text-stone-500 font-medium">Waktu Batal:</span>
-                            <span class="font-medium text-stone-700" x-text="selectedRefund?.info?.tanggal_batal ?? '-'"></span>
-                        </div>
-                        <div>
-                            <span class="text-stone-500 font-medium block mb-1">Alasan Pembatalan:</span>
-                            <p class="italic text-stone-700 bg-white p-2.5 rounded-xl border border-stone-200 leading-relaxed" x-text="selectedRefund?.info?.alasan ?? '-'"></p>
-                        </div>
-                    </div>
-
-                    {{-- Form Konfirmasi Transfer Refund Admin --}}
-                    <div class="pt-2 border-t border-stone-150">
-                        <template x-if="selectedRefund?.info?.status_refund === 'selesai'">
-                            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-1">
-                                <span class="text-xs font-bold text-emerald-800 flex items-center justify-center gap-1">
-                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    Dana 100% Telah Berhasil Ditransfer
-                                </span>
-                                <p class="text-[10px] text-emerald-600" x-text="'Waktu Transfer: ' + (selectedRefund?.info?.tanggal_transfer ?? '-')"></p>
-                            </div>
-                        </template>
-
-                        <template x-if="selectedRefund?.info?.status_refund !== 'selesai'">
-                            <form :action="'{{ url('admin/villa/reservations') }}/' + selectedRefund?.id + '/confirm-refund'" method="POST" onsubmit="return confirm('Apakah Anda yakin sudah mentransfer dana 100% ke rekening tamu? Notifikasi otomatis akan langsung dikirim ke akun tamu.');" class="space-y-2">
-                                @csrf
-                                <input type="text" name="catatan_admin" placeholder="Catatan transfer / No. Referensi m-Banking (Opsional)" class="w-full text-xs p-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:border-[#0F3843] transition">
-                                
-                                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Konfirmasi Dana Telah Ditransfer (Kirim Notif)</span>
-                                </button>
-                            </form>
-                        </template>
-                    </div>
-
-                    <div class="flex justify-end pt-1">
-                        <button type="button" @click="selectedRefund = null" class="w-full py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer shadow-sm hover:opacity-90 transition" style="background-color: #0F3843;">
-                            Tutup
-                        </button>
-                    </div>
-                </div>
-            </div>
-
+            <p class="text-center text-[11px] text-[#8a5a44]/80 font-medium">&copy; {{ date('Y') }} Kampoeng Ulin Cikidang &bull; Panel Administrator</p>
         </main>
     </div>
+</div>
+
+{{-- ===== MODAL DETAIL REFUND ===== --}}
+<div x-show="selectedRefund !== null" x-cloak @keydown.escape.window="selectedRefund = null"
+     x-transition.opacity class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#2a0e05]/70 p-4 overflow-y-auto">
+    <div @click.outside="selectedRefund = null" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-6 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+         class="relative w-full max-w-md my-auto rounded-[2rem] bg-[#fffaf0] border border-[#c97b3d]/60 shadow-2xl overflow-hidden">
+        <div class="relative bg-[#4a1f10] text-[#f7ecd9] px-6 pt-6 pb-5">
+            <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+            <div class="tumpal-karamel absolute top-0 left-0 right-0" aria-hidden="true"></div>
+            <button @click="selectedRefund = null" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#f7ecd9]/40 hover:bg-[#f7ecd9]/15 flex items-center justify-center cursor-pointer" aria-label="Tutup">{!! $svg('x', 'w-4 h-4') !!}</button>
+            <p class="relative text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#e8a35f]">Data rekening pengembalian dana</p>
+            <h3 class="relative font-condensed font-black text-3xl leading-none mt-1" x-text="selectedRefund?.code"></h3>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+            <div class="rounded-2xl bg-[#4a1f10] text-[#f7ecd9] text-center py-3 border border-[#c97b3d]">
+                <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#e8a35f]">Refund 100% wajib ditransfer</p>
+                <p class="font-condensed font-black text-3xl leading-tight" x-text="'Rp ' + selectedRefund?.total"></p>
+            </div>
+
+            <dl class="text-xs rounded-2xl bg-[#f7ecd9]/70 border border-[#e3cfae] p-4 space-y-2">
+                <template x-for="r in [['Tamu / Pemesan', selectedRefund?.name], ['Unit Villa', selectedRefund?.villa], ['Bank / E-Wallet', selectedRefund?.info?.bank ?? '-'], ['Atas Nama', selectedRefund?.info?.atas_nama ?? '-'], ['Waktu Batal', selectedRefund?.info?.tanggal_batal ?? '-']]" :key="r[0]">
+                    <div class="flex justify-between gap-3 border-b border-[#e3cfae] pb-2 last:border-0 last:pb-0"><dt class="text-[#8a5a44] font-semibold" x-text="r[0]"></dt><dd class="font-bold text-right" x-text="r[1]"></dd></div>
+                </template>
+                <div class="flex justify-between gap-3 items-center"><dt class="text-[#8a5a44] font-semibold">Nomor Rekening</dt><dd class="font-mono font-extrabold text-sm text-[#8b2611] select-all" x-text="selectedRefund?.info?.no_rekening ?? '-'"></dd></div>
+                <div class="pt-1"><dt class="text-[#8a5a44] font-semibold mb-1">Alasan Pembatalan</dt><dd class="italic bg-[#fffaf0] border border-[#e3cfae] rounded-xl p-2.5 leading-relaxed" x-text="selectedRefund?.info?.alasan ?? '-'"></dd></div>
+            </dl>
+
+            <template x-if="selectedRefund?.info?.status_refund === 'selesai'">
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-center">
+                    <p class="text-xs font-extrabold text-emerald-800 flex items-center justify-center gap-1.5">{!! $svg('check', 'w-4 h-4') !!} Dana 100% telah ditransfer</p>
+                    <p class="text-[10px] text-emerald-700 mt-0.5" x-text="'Waktu transfer: ' + (selectedRefund?.info?.tanggal_transfer ?? '-')"></p>
+                </div>
+            </template>
+
+            <template x-if="selectedRefund?.info?.status_refund !== 'selesai'">
+                <form :action="'{{ url('admin/villa/reservations') }}/' + selectedRefund?.id + '/confirm-refund'" method="POST"
+                      onsubmit="return confirm('Apakah Anda yakin sudah mentransfer dana 100% ke rekening tamu? Notifikasi otomatis akan langsung dikirim ke akun tamu.');" class="space-y-2.5">
+                    @csrf
+                    <input type="text" name="catatan_admin" placeholder="Catatan / No. referensi m-Banking (opsional)" class="w-full h-11 px-4 rounded-full text-base sm:text-xs font-semibold bg-[#f7ecd9] border border-[#e3cfae] focus:border-[#c97b3d] focus:outline-none">
+                    <button type="submit" class="btn-karamel w-full rounded-full text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">{!! $svg('check', 'w-4 h-4') !!} Konfirmasi dana telah ditransfer</button>
+                </form>
+            </template>
+
+            <button type="button" @click="selectedRefund = null" class="btn-coklat w-full rounded-full text-xs font-bold cursor-pointer">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Kalender okupansi interaktif
+    function kalender(booked) {
+        const set = new Set(booked), nowD = new Date();
+        return {
+            m: new Date(nowD.getFullYear(), nowD.getMonth(), 1),
+            get label() { return this.m.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }); },
+            get terisi() { const p = this.m.getFullYear() + '-' + String(this.m.getMonth() + 1).padStart(2, '0') + '-'; return booked.filter(k => k.startsWith(p)).length; },
+            get sel() {
+                const y = this.m.getFullYear(), mo = this.m.getMonth(), start = new Date(y, mo, 1 - new Date(y, mo, 1).getDay()), out = [];
+                const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                for (let i = 0; i < 42; i++) {
+                    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = iso(d);
+                    if (i >= 35 && d.getMonth() !== mo) break;
+                    out.push({ key: k, d: d.getDate(), luar: d.getMonth() !== mo, isi: set.has(k), today: k === iso(nowD) });
+                }
+                return out;
+            },
+            geser(n) { this.m = new Date(this.m.getFullYear(), this.m.getMonth() + n, 1); },
+            balik() { this.m = new Date(nowD.getFullYear(), nowD.getMonth(), 1); }
+        };
+    }
+
+    // Hitung naik pada angka statistik
+    (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            var to = parseInt(el.dataset.count, 10) || 0;
+            if (reduce || to === 0) return;
+            var t0 = performance.now();
+            (function step(t) {
+                var p = Math.min((t - t0) / 900, 1);
+                el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(step);
+            })(t0);
+        });
+        // Muncul halus saat di-scroll
+        var els = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+        var io = new IntersectionObserver(function (es) {
+            es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        els.forEach(function (e) { io.observe(e); });
+    })();
+</script>
 
 </body>
 </html>

@@ -188,15 +188,29 @@ class AdminWebCmsController extends Controller {
             'judul' => 'required|string|max:255',
             'gambar' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
             'deskripsi' => 'required|string',
-            'kategori' => 'nullable|string'
+            'kategori' => 'nullable|string',
+            'media.*' => 'nullable|file|mimes:jpeg,png,jpg,webp,mp4,webm,mov|max:20480' // Validasi file media tambahan (foto & video max 20MB)
         ]);
 
+        // 1. Simpan foto sampul utama
         $gambarPath = $request->file('gambar')->store('berita', 'public');
 
+        // 2. Proses banyak file media tambahan (foto/video)
+        $daftarMedia = [];
+        if ($request->hasFile('media')) {
+            foreach ($request->file('media') as $file) {
+                // Simpan ke folder public/berita/media
+                $pathMedia = $file->store('berita/media', 'public');
+                $daftarMedia[] = $pathMedia;
+            }
+        }
+
+        // 3. Simpan ke database
         Berita::create([
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
             'gambar' => $gambarPath,
+            'media' => $daftarMedia, // Otomatis tersimpan sebagai JSON karena sudah dicasting di model
             'kategori' => $request->kategori ?? 'Cerita Pilihan'
         ]);
 
@@ -205,9 +219,19 @@ class AdminWebCmsController extends Controller {
 
     public function destroyBerita($id) {
         $berita = Berita::findOrFail($id);
+        
+        // Hapus foto sampul utama dari storage
         if ($berita->gambar) {
             Storage::disk('public')->delete($berita->gambar);
         }
+
+        // Hapus file-file media tambahan dari storage jika ada
+        if (!empty($berita->media) && is_array($berita->media)) {
+            foreach ($berita->media as $fileMedia) {
+                Storage::disk('public')->delete($fileMedia);
+            }
+        }
+
         $berita->delete();
 
         return back()->with('success', 'Berita berhasil dihapus!');

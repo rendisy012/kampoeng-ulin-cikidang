@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\RestaurantPublicController;
 use App\Http\Controllers\Public\VillaPublicController;
+use App\Http\Controllers\Public\RestoController; // <-- TAMBAHAN CONTROLLER BARU
 
 // Controller User/tamu
 use App\Http\Controllers\user\ProfileController;
@@ -36,7 +37,8 @@ use App\Http\Controllers\Admin\villa\ServiceChatController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Halaman Resto Publik
-Route::get('/restoran', [RestaurantPublicController::class, 'index'])->name('restoran.index');
+Route::get('/restoran', [RestoController::class, 'index'])->name('restoran.profile');
+Route::get('/restoran/menu', [RestoController::class, 'menu'])->name('restoran.menu');
 Route::get('/restoran/{id}', [RestaurantPublicController::class, 'show'])->name('restoran.show');
 
 // Halaman Daftar Villa Publik

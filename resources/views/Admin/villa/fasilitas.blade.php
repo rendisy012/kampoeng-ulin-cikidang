@@ -8,230 +8,460 @@
     {{-- Tailwind CSS & Alpine.js CDN --}}
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <style>
-        body { 
-            font-family: 'Poppins', sans-serif;
-            background-color: #f0f4f5;
-            transition: background-color 0.5s ease;
+        :root {
+            --coklat-tua: #4a1f10;
+            --coklat: #6b2a14;
+            --krem: #f7ecd9;
+            --bata: #8b2611;
+            --karamel: #c97b3d;
+            --karamel-muda: #e8a35f;
+            --border: #e3cfae;
         }
-        .font-serif-title { font-family: 'Instrument Serif', serif; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--krem); color: var(--coklat-tua); }
+        .font-condensed { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+        .font-script { font-family: 'Playfair Display', serif; font-style: italic; }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        .card-clean {
-            background: #ffffff;
-            box-shadow: 0 1px 3px 0 rgba(15, 56, 67, 0.04), 0 1px 2px -1px rgba(15, 56, 67, 0.04);
-            border-radius: 20px;
-            border: 1px solid #dbe6ea;
-            transition: all 0.3s ease;
-        }
-
-        .header-card-custom {
-            background-color: #0F3843 !important;
-            color: #ffffff !important;
-            box-shadow: 0 10px 20px -5px rgba(15, 56, 67, 0.25);
-            position: relative;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            flex-direction: column;
-            min-height: 120px;
-            overflow: hidden;
-        }
-        
-        .pattern-corner-circles {
-            background-color: #0F3843;
-            background-image: 
-                radial-gradient(circle at 100% 0%, transparent 40px, rgba(255, 255, 255, 0.06) 40px, rgba(255, 255, 255, 0.06) 55px, transparent 55px, transparent 80px, rgba(255, 255, 255, 0.04) 80px, rgba(255, 255, 255, 0.04) 95px, transparent 95px),
-                radial-gradient(circle at 0% 100%, transparent 40px, rgba(255, 255, 255, 0.06) 40px, rgba(255, 255, 255, 0.06) 55px, transparent 55px, transparent 80px, rgba(255, 255, 255, 0.04) 80px, rgba(255, 255, 255, 0.04) 95px, transparent 95px);
-        }
-
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.03); border-radius: 8px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(15, 56, 67, 0.2); border-radius: 8px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(15, 56, 67, 0.4); }
-
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(74,31,16,0.05); border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(201,123,61,0.5); border-radius: 8px; }
         [x-cloak] { display: none !important; }
+
+        /* ===== ORNAMEN ===== */
+        .pola-kawung {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23f7ecd9' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M24 4l20 20-20 20L4 24z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23f7ecd9' fill-opacity='.14'/%3E%3C/svg%3E");
+            background-size: 48px 48px;
+        }
+        .pola-kawung-gelap {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%234a1f10' stroke-opacity='.06' stroke-width='1.2'%3E%3Cpath d='M24 4l20 20-20 20L4 24z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23c97b3d' fill-opacity='.2'/%3E%3C/svg%3E");
+            background-size: 48px 48px;
+        }
+        .tumpal-karamel {
+            height: 10px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 10h20L10 0z' fill='%23c97b3d' fill-opacity='.6'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 10px;
+        }
+        .orn-dots {
+            background-image: radial-gradient(rgba(74, 31, 16, 0.55) 1.5px, transparent 1.5px);
+            background-size: 16px 16px;
+        }
+
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        @keyframes bob { 0%, 100% { transform: translateY(0) rotate(45deg); } 50% { transform: translateY(-10px) rotate(45deg); } }
+        @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+        @keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+        .animate-spin-slow { animation: spinSlow 40s linear infinite; }
+        .animate-sway { animation: sway 6s ease-in-out infinite; transform-origin: 50% 100%; }
+        .animate-bob { animation: bob 5s ease-in-out infinite; }
+        .animate-rise { animation: rise .8s cubic-bezier(.16,1,.3,1) both; }
+
+        /* ===== Isian ===== */
+        .fld {
+            width: 100%;
+            background: #fffdf8;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--coklat-tua);
+            outline: none;
+            transition: border-color .25s ease, box-shadow .25s ease;
+        }
+        .fld::placeholder { color: #b39a82; font-weight: 400; }
+        .fld:focus { border-color: var(--karamel); box-shadow: 0 0 0 4px rgba(201,123,61,.2); }
+        @media (min-width: 640px) { .fld { font-size: 13.5px; } }
+        .lbl { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--coklat-tua); margin-bottom: 6px; }
+
+        .btn-simpan { position: relative; overflow: hidden; background: var(--coklat-tua); color: var(--karamel-muda); transition: background .25s ease, transform .15s ease; box-shadow: 0 12px 24px -10px rgba(74,31,16,.7); }
+        .btn-simpan:hover { background: var(--coklat); transform: translateY(-1px); }
+        .btn-simpan:active { transform: scale(.98); }
+        .btn-simpan::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); transform: translateX(-120%) skewX(-20deg); animation: shine 5s ease-in-out 1.5s infinite; }
+        .btn-karamel { background: var(--karamel); color: #fff; transition: background .2s ease, transform .15s ease; }
+        .btn-karamel:hover { background: #b8692c; transform: translateY(-1px); }
+
+        .dropzone { border: 2px dashed rgba(201,123,61,.6); background: #fffdf8; transition: background .25s ease, border-color .25s ease; }
+        .dropzone:hover { background: #fdf3e2; border-color: var(--karamel); }
+
+        @keyframes fabPing {
+            0% { transform: scale(1); opacity: .55; }
+            80%, 100% { transform: scale(1.7); opacity: 0; }
+        }
+        .fab-ping { animation: fabPing 2.6s ease-out infinite; }
+        .fab { transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .2s ease, box-shadow .25s ease; }
+        .fab:hover { transform: scale(1.08); box-shadow: 0 18px 34px -8px rgba(74,31,16,.75); }
+        .fab:hover .fab-plus { transform: rotate(90deg); }
+        .fab:active { transform: scale(.94); }
+        .fab-plus { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-spin-slow, .animate-sway, .animate-bob, .animate-rise, .btn-simpan::after, .fab-ping { animation: none !important; }
+        }
     </style>
 </head>
-<body class="min-h-screen bg-[#f0f4f5] text-[#0F3843] relative overflow-x-hidden flex flex-col justify-between m-0 p-0 no-scrollbar" 
-      x-data="{ sidebarOpen: false, addModal: false, editModal: false, activeFacility: {} }">
+@php
+    $daftar = ($facilities ?? null) instanceof \Illuminate\Contracts\Pagination\Paginator
+        ? collect($facilities->items())
+        : collect($facilities ?? []);
+@endphp
+<body class="min-h-screen text-[#4a1f10] relative overflow-x-hidden flex flex-col m-0 p-0"
+      :class="modal ? 'overflow-hidden' : ''"
+      x-data="{
+          sidebarOpen: false,
+          modal: false,
+          mode: 'add',
+          search: '',
+          names: {{ json_encode($daftar->pluck('name')->map(fn($n) => \Illuminate\Support\Str::lower($n))->values()) }},
+          storageBase: '{{ asset('storage') }}/',
+          storeUrl: '{{ route('admin.villa.facilities.store') }}',
+          f: { id: null, name: '', badge: '', description: '', image: '' },
+          preview: null,
+          fileName: '',
+          get noResult() { const q = this.search.toLowerCase().trim(); return q !== '' && !this.names.some(n => n.includes(q)); },
+          get formAction() { return this.mode === 'edit' ? '/admin/villa/facilities/' + this.f.id : this.storeUrl; },
+          get imgSrc() { return this.preview || (this.f.image ? this.storageBase + this.f.image : ''); },
+          clearFile() { if (this.$refs.file) { this.$refs.file.value = ''; } this.preview = null; this.fileName = ''; },
+          openAdd() { this.mode = 'add'; this.f = { id: null, name: '', badge: '', description: '', image: '' }; this.clearFile(); this.modal = true; },
+          openEdit(fac) { this.mode = 'edit'; this.f = { id: fac.id, name: fac.name || '', badge: fac.badge || '', description: fac.description || '', image: fac.image || '' }; this.clearFile(); this.modal = true; },
+          onFile(e) {
+              const file = e.target.files && e.target.files[0];
+              if (!file) { this.preview = null; this.fileName = ''; return; }
+              this.fileName = file.name;
+              this.preview = URL.createObjectURL(file);
+          }
+      }">
 
-    <div class="w-full min-h-screen flex flex-col lg:flex-row gap-6 p-3 sm:p-4 lg:p-4 relative">
+{{-- SPRITE ORNAMEN --}}
+<svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <symbol id="ranting" viewBox="0 0 64 120">
+            <path d="M32 118C30 80 34 40 32 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M32 100Q10 96 4 78Q26 80 32 100Z" fill="currentColor"/>
+            <path d="M32 84Q54 80 60 62Q38 64 32 84Z" fill="currentColor"/>
+            <path d="M32 66Q10 62 4 44Q26 46 32 66Z" fill="currentColor"/>
+            <path d="M32 50Q54 46 60 28Q38 30 32 50Z" fill="currentColor"/>
+            <path d="M32 34Q16 30 12 16Q28 18 32 34Z" fill="currentColor"/>
+            <path d="M32 22Q44 18 48 8Q36 10 32 22Z" fill="currentColor"/>
+        </symbol>
+    </defs>
+</svg>
 
-        {{-- TOPBAR HP --}}
-        <header class="lg:hidden card-clean rounded-2xl p-4 flex justify-between items-center shadow-xs relative z-30 bg-white">
-            <div class="flex items-center gap-2">
-                <span class="font-bold text-[#0F3843]">Admin <span class="text-[#FFA842]">Villa</span></span>
+{{-- ORNAMEN LATAR HALAMAN --}}
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <div class="pola-kawung-gelap absolute inset-0"></div>
+    <div class="absolute -top-28 -right-28 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full border-[3px] border-[#c97b3d]/20"></div>
+    <div class="absolute -top-12 -right-12 w-44 h-44 sm:w-64 sm:h-64 rounded-full border-2 border-[#c97b3d]/15"></div>
+    <div class="absolute -bottom-32 -left-32 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full" style="background: rgba(201,123,61,0.08);"></div>
+    <div class="orn-dots absolute bottom-6 right-2 sm:right-10 w-28 h-28 sm:w-48 sm:h-48 opacity-20"
+         style="-webkit-mask-image: radial-gradient(circle at bottom right, #000, transparent 70%); mask-image: radial-gradient(circle at bottom right, #000, transparent 70%);"></div>
+    <span class="animate-bob absolute top-[30%] right-[3%] w-3 h-3 bg-[#c97b3d]/40"></span>
+    <span class="animate-bob absolute top-[64%] right-[6%] w-2.5 h-2.5 border-2 border-[#4a1f10]/25" style="animation-delay:1.2s;"></span>
+</div>
+
+<div class="relative z-10 w-full min-h-screen flex flex-col lg:flex-row gap-5 lg:gap-6 p-3 sm:p-4">
+
+    {{-- TOPBAR HP --}}
+    <header class="lg:hidden relative overflow-hidden rounded-2xl p-3.5 flex justify-between items-center z-30 bg-[#4a1f10] text-[#f7ecd9] shadow-lg">
+        <div class="pola-kawung absolute inset-0 pointer-events-none"></div>
+        <div class="relative flex items-center gap-2.5">
+            <span class="relative w-9 h-9 flex items-center justify-center" aria-hidden="true">
+                <span class="absolute inset-0 rounded-full border border-dashed border-[#e8a35f] animate-spin-slow"></span>
+                <span class="w-2 h-2 rotate-45 bg-[#e8a35f]"></span>
+            </span>
+            <span class="font-condensed font-extrabold text-xl leading-none tracking-tight">Admin <span class="text-[#e8a35f]">Villa</span></span>
+        </div>
+        <button @click="sidebarOpen = !sidebarOpen" class="relative px-3 py-2 rounded-xl bg-[#c97b3d] text-white hover:bg-[#b8692c] transition cursor-pointer flex items-center gap-1.5 text-xs font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path x-show="!sidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
+                <path x-show="sidebarOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            <span x-text="sidebarOpen ? 'Tutup' : 'Menu'"></span>
+        </button>
+    </header>
+
+    {{-- SIDEBAR UTAMA ADMIN --}}
+    @include('admin.sidebar')
+
+    <main class="flex-1 min-w-0 flex flex-col gap-5 sm:gap-6 w-full py-1 pb-28">
+
+        {{-- NOTIFIKASI --}}
+        @if(session('success'))
+            <div class="flex items-start gap-3 p-4 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-2xl text-xs font-bold animate-rise">
+                <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">✓</span>
+                <span class="pt-0.5">{{ session('success') }}</span>
             </div>
-            <button @click="sidebarOpen = !sidebarOpen" class="p-2 rounded-xl bg-[#0F3843] text-white hover:bg-[#12414C] transition shadow-xs cursor-pointer flex items-center gap-1.5 text-xs font-bold">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path x-show="!sidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
-                    <path x-show="sidebarOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-                <span x-text="sidebarOpen ? 'Tutup Menu' : 'Menu'"></span>
-            </button>
-        </header>
-
-        {{-- SIDEBAR UTAMA ADMIN --}}
-        @include('admin.sidebar')
-
-        <main class="flex-1 flex flex-col gap-6 w-full overflow-y-auto no-scrollbar z-20 pr-0 lg:pr-2 py-2">
-            
-            <div class="header-card-custom pattern-corner-circles px-6 py-6 sm:py-8 sm:px-10 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full relative shadow-sm">
-                <div class="flex flex-col gap-1.5 relative z-10">
-                    <h1 class="text-xl sm:text-3xl font-black text-white tracking-tight">Kelola Fasilitas Unggulan</h1>
-                    <p class="text-xs sm:text-sm font-medium text-slate-200">
-                        Tambah, edit, atau hapus fasilitas yang tampil di halaman utama.
-                    </p>
-                </div>
-
-                <button @click="addModal = true" class="w-full sm:w-auto bg-[#FFA842] hover:bg-[#ff9924] text-[#0F3843] px-5 py-3 rounded-2xl font-black text-xs shadow-md transition flex items-center justify-center gap-2 shrink-0 relative z-10 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                    <span>Tambah Fasilitas</span>
-                </button>
+        @endif
+        @if($errors->any())
+            <div class="p-4 bg-rose-50 text-rose-800 border border-rose-200 rounded-2xl text-xs font-semibold animate-rise">
+                <p class="font-extrabold mb-1">Data belum tersimpan, periksa kembali:</p>
+                <ul class="list-disc pl-5 space-y-0.5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
+        @endif
 
-            @if(session('success'))
-                <div class="p-3.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-2xl text-xs font-bold shrink-0">
-                    ✨ {{ session('success') }}
-                </div>
-            @endif
+        {{-- TOOLBAR --}}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rotate-45 bg-[#c97b3d] shrink-0"></span>
+                <h2 class="font-condensed font-black text-2xl sm:text-3xl text-[#4a1f10] leading-none truncate">Daftar Fasilitas</h2>
+                <span class="h-px w-10 sm:w-20 bg-gradient-to-r from-[#c97b3d] to-transparent hidden sm:block"></span>
+            </div>
+            <div class="relative w-full sm:w-72">
+                <input type="text" x-model="search" placeholder="Cari nama fasilitas..." class="fld pl-11 rounded-full">
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a5a44] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                <button type="button" x-show="search !== ''" x-cloak @click="search = ''" class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#f1e3cc] text-[#4a1f10] text-xs font-bold cursor-pointer" aria-label="Hapus pencarian">✕</button>
+            </div>
+        </div>
 
-            {{-- GRID CARD FASILITAS (IMMERSIVE DESTINATION STYLE) --}}
-            <div class="flex-1 flex flex-col overflow-hidden">
-                <div class="overflow-y-auto custom-scrollbar flex-1 pr-1">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        @forelse($facilities as $facility)
-                        <div class="relative w-full h-[400px] rounded-[2.5rem] overflow-hidden shadow-xl bg-stone-900 text-white border border-stone-800 flex flex-col justify-between p-6 group">
-                            
-                            <div class="absolute inset-0 z-0">
-                                <img src="{{ asset('storage/' . $facility->image) }}" alt="{{ $facility->name }}" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10"></div>
-                            </div>
+        {{-- GRID KARTU FASILITAS (BINGKAI GAPURA) --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 sm:gap-7">
+            @forelse($daftar as $facility)
+            <article class="group relative p-1.5 rounded-t-[5.5rem] rounded-b-[2rem] bg-[#fffaf0] border border-[#c97b3d]/40 shadow-lg hover:-translate-y-1 hover:border-[#c97b3d] transition duration-300 animate-rise"
+                @style(['animation-delay: ' . (($loop->index % 8) * 70) . 'ms'])
+                data-name="{{ Str::lower($facility->name) }}"
+                x-show="search.trim() === '' || $el.dataset.name.includes(search.toLowerCase().trim())"
+                x-transition.opacity>
 
-                            <div class="relative z-10 flex justify-between items-start gap-2">
-                                <span class="bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[10px] font-bold text-white tracking-wide border border-white/20 shadow-sm">
-                                    {{ $facility->badge }}
-                                </span>
+                <span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rotate-45 bg-[#c97b3d] z-40" aria-hidden="true"></span>
+                <span class="absolute -bottom-1 -left-1 w-2.5 h-2.5 rotate-45 bg-[#4a1f10] z-40" aria-hidden="true"></span>
 
-                                <div class="flex gap-1.5">
-                                    <button @click="editModal = true; activeFacility = {{ json_encode($facility) }}" class="bg-white/20 backdrop-blur-md hover:bg-white/40 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border border-white/30 shadow-sm">
-                                        Edit
-                                    </button>
-                                    <form action="{{ route('admin.villa.facilities.destroy', $facility->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus fasilitas ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="bg-rose-500/30 backdrop-blur-md hover:bg-rose-500/50 text-rose-100 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border border-rose-500/30 shadow-sm">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                <div class="relative h-[400px] sm:h-[430px] rounded-t-[5rem] rounded-b-[1.7rem] overflow-hidden bg-[#3a1509] text-[#f7ecd9] flex flex-col justify-end">
 
-                            <div class="relative z-10 space-y-4">
-                                <div class="space-y-1">
-                                    <h3 class="text-2xl font-black tracking-tight text-white">{{ $facility->name }}</h3>
-                                    <p class="text-xs text-stone-300 font-medium line-clamp-2 leading-relaxed">{{ $facility->description ?? 'Nikmati fasilitas eksklusif ini selama menginap.' }}</p>
-                                </div>
+                    <div class="absolute inset-0 z-0">
+                        <img src="{{ asset('storage/' . $facility->image) }}" alt="{{ $facility->name }}" loading="lazy" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#3a1509] via-[#3a1509]/35 to-[#3a1509]/10"></div>
+                    </div>
 
-                                <div class="w-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white py-3 px-4 rounded-2xl font-bold text-xs flex items-center justify-between transition border border-white/20 shadow-sm cursor-pointer">
-                                    <span>Explore Now</span>
-                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
-                            </div>
+                    {{-- Nomor urut --}}
+                    <div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 w-10 h-10 rounded-full bg-[#f7ecd9]/90 text-[#4a1f10] flex items-center justify-center font-condensed font-black text-lg shadow-md">
+                        {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                    </div>
+
+                    {{-- Tombol aksi --}}
+                    <div class="absolute top-[4.4rem] inset-x-0 z-20 flex justify-center gap-2">
+                        <button type="button" @click="openEdit({{ json_encode($facility) }})"
+                                class="bg-[#f7ecd9]/20 backdrop-blur-md hover:bg-[#c97b3d] text-white px-3.5 py-2 rounded-full text-[11px] font-extrabold uppercase tracking-wider transition cursor-pointer border border-white/30 shadow-sm flex items-center gap-1.5">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            Edit
+                        </button>
+                        <form action="{{ route('admin.villa.facilities.destroy', $facility->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus fasilitas ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="bg-rose-600/50 backdrop-blur-md hover:bg-rose-600 text-white px-3.5 py-2 rounded-full text-[11px] font-extrabold uppercase tracking-wider transition cursor-pointer border border-rose-300/40 shadow-sm flex items-center gap-1.5">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                Hapus
+                            </button>
+                        </form>
+                    </div>
+
+                    {{-- Info bawah --}}
+                    <div class="relative z-10 p-5 sm:p-6 space-y-3">
+                        <span class="inline-flex items-center gap-1.5 max-w-full bg-[#c97b3d] text-white px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow">
+                            <span class="w-1.5 h-1.5 rotate-45 bg-white shrink-0"></span>
+                            <span class="truncate">{{ $facility->badge }}</span>
+                        </span>
+                        <div>
+                            <h3 class="font-condensed font-black text-3xl leading-[0.95] text-[#f7ecd9]">{{ $facility->name }}</h3>
+                            <p class="text-xs text-[#f7ecd9]/75 font-medium line-clamp-2 leading-relaxed mt-2">{{ $facility->description ?? 'Nikmati fasilitas eksklusif ini selama menginap.' }}</p>
                         </div>
-                        @empty
-                        <div class="col-span-full py-16 text-center card-clean rounded-3xl bg-white border border-[#dbe6ea]">
-                            <p class="text-[#0F3843]/60 font-bold text-xs italic">Belum ada fasilitas unggulan yang ditambahkan.</p>
+                        <div class="tumpal-karamel opacity-70" aria-hidden="true"></div>
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#e8a35f]">
+                            <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rotate-45 bg-[#e8a35f]"></span> Tampil di beranda</span>
+                            <span class="bg-[#f7ecd9] text-[#4a1f10] px-2.5 py-1 rounded-full tracking-wider">Tersedia</span>
                         </div>
-                        @endforelse
                     </div>
                 </div>
+            </article>
+            @empty
+            <div class="col-span-full relative overflow-hidden py-14 px-6 text-center bg-[#fffaf0] rounded-[2rem] border-2 border-dashed border-[#c97b3d]/50">
+                <div class="pola-kawung-gelap absolute inset-0 pointer-events-none"></div>
+                <svg class="animate-sway relative mx-auto w-12 h-24 text-[#c97b3d]/60" aria-hidden="true"><use href="#ranting"/></svg>
+                <p class="relative font-condensed font-black text-2xl text-[#4a1f10] mt-2">Belum ada fasilitas unggulan</p>
+                <p class="relative text-xs font-semibold text-[#8a5a44] mt-1">Belum ada fasilitas unggulan yang ditambahkan.</p>
+                <button type="button" @click="openAdd()" class="btn-karamel relative mt-5 px-6 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer">Tambah Fasilitas</button>
             </div>
-
-        </main>
-    </div>
-
-    <!-- MODAL TAMBAH FASILITAS (HANYA JPG & PNG) -->
-    <div x-show="addModal" x-cloak class="fixed inset-0 bg-[#0F3843]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="card-clean bg-white w-full max-w-lg rounded-[2.5rem] p-6 sm:p-8 shadow-2xl space-y-5 border border-[#dbe6ea]">
-            <div class="flex justify-between items-center pb-3 border-b border-[#dbe6ea]">
-                <div>
-                    <h3 class="text-lg font-black text-[#0F3843]">Tambah Fasilitas Unggulan</h3>
-                    <p class="text-xs text-[#0F3843]/60 font-medium">Lengkapi informasi fasilitas baru</p>
-                </div>
-                <button @click="addModal = false" class="w-8 h-8 rounded-full bg-[#f0f4f5] hover:bg-[#dbe6ea] flex items-center justify-center text-[#0F3843] font-bold transition cursor-pointer">✕</button>
-            </div>
-
-            <form action="{{ route('admin.villa.facilities.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
-                @csrf
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Nama Fasilitas</label>
-                    <input type="text" name="name" required placeholder="Contoh: Pantry Lengkap" class="w-full p-3 bg-white border border-[#dbe6ea] rounded-2xl font-semibold text-[#0F3843] focus:outline-none focus:ring-2 focus:ring-[#0F3843] shadow-xs">
-                </div>
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Label Badge (Atas Foto)</label>
-                    <input type="text" name="badge" required placeholder="Contoh: Area Dapur Bersama" class="w-full p-3 bg-white border border-[#dbe6ea] rounded-2xl font-semibold text-[#0F3843] focus:outline-none focus:ring-2 focus:ring-[#0F3843] shadow-xs">
-                </div>
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Deskripsi Singkat</label>
-                    <textarea name="description" rows="3" placeholder="Fasilitas memasak higienis & nyaman..." class="w-full p-3 bg-white border border-[#dbe6ea] rounded-2xl font-medium text-[#0F3843] focus:outline-none focus:ring-2 focus:ring-[#0F3843] shadow-xs"></textarea>
-                </div>
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Foto Fasilitas <span class="text-rose-600 font-bold">(Format: .jpg, .jpeg, .png)</span></label>
-                    <input type="file" name="image" accept=".jpg, .jpeg, .png" required class="w-full p-2.5 bg-white border border-[#dbe6ea] rounded-xl text-xs font-bold file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#dbe6ea] file:text-[#0F3843] cursor-pointer">
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-[#dbe6ea]">
-                    <button type="button" @click="addModal = false" class="px-4 py-2.5 bg-[#dbe6ea] hover:bg-[#c8d6dc] rounded-xl font-bold transition cursor-pointer text-[#0F3843]">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 bg-[#0F3843] hover:bg-[#12414C] text-[#FFA842] rounded-xl font-bold shadow-md transition cursor-pointer">Simpan</button>
-                </div>
-            </form>
+            @endforelse
         </div>
-    </div>
 
-    <!-- MODAL EDIT FASILITAS (HANYA JPG & PNG) -->
-    <div x-show="editModal" x-cloak class="fixed inset-0 bg-[#0F3843]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="card-clean bg-white w-full max-w-lg rounded-[2.5rem] p-6 sm:p-8 shadow-2xl space-y-5 border border-[#dbe6ea]">
-            <div class="flex justify-between items-center pb-3 border-b border-[#dbe6ea]">
-                <div>
-                    <h3 class="text-lg font-black text-[#0F3843]">Edit Fasilitas Unggulan</h3>
-                    <p class="text-xs text-[#0F3843]/60 font-medium">Perbarui informasi fasilitas</p>
+        <div x-show="noResult" x-cloak class="text-center py-10 bg-[#fffaf0] rounded-[2rem] border border-dashed border-[#c97b3d]/50">
+            <p class="font-condensed font-black text-xl text-[#4a1f10]">Fasilitas tidak ditemukan</p>
+            <p class="text-xs text-[#8a5a44] font-semibold mt-1">Tidak ada fasilitas dengan nama "<span x-text="search"></span>".</p>
+        </div>
+    </main>
+</div>
+
+{{-- TOMBOL TAMBAH: BULAT, MELAYANG DI POJOK KANAN BAWAH --}}
+<div x-show="!modal && !sidebarOpen" x-cloak
+     x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
+     x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-50"
+     class="fixed z-40 right-5 sm:right-8"
+     style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+    <span class="fab-ping absolute inset-0 rounded-full bg-[#c97b3d] pointer-events-none" aria-hidden="true"></span>
+    <button type="button" @click="openAdd()" title="Tambah Fasilitas" aria-label="Tambah Fasilitas"
+            class="fab relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#c97b3d] hover:bg-[#b8692c] text-white border-[3px] border-[#f7ecd9] shadow-[0_14px_28px_-8px_rgba(74,31,16,0.7)] flex items-center justify-center cursor-pointer">
+        <svg class="fab-plus w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    </button>
+</div>
+
+{{-- ==================== MODAL TAMBAH / EDIT FASILITAS (HANYA JPG & PNG) ==================== --}}
+<div x-show="modal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" @keydown.escape.window="modal = false">
+
+    <div class="absolute inset-0 bg-[#2a0e05]/75 backdrop-blur-sm" @click="modal = false"
+         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
+
+    <div class="relative w-full sm:max-w-3xl max-h-[96vh] sm:max-h-[92vh] flex flex-col rounded-t-[2rem] sm:rounded-[2rem] bg-[#fbf4e6] overflow-hidden shadow-[0_40px_80px_-20px_rgba(0,0,0,0.7)] border border-[#c97b3d]/40"
+         x-transition:enter="transition ease-out duration-400" x-transition:enter-start="opacity-0 translate-y-10 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-8">
+
+        {{-- Header modal --}}
+        <div class="relative shrink-0 overflow-hidden bg-[#4a1f10] text-[#f7ecd9] px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-4"
+             style="background-image: radial-gradient(24rem 14rem at 90% 0%, rgba(201,123,61,.4), transparent 60%), linear-gradient(135deg, #4a1f10, #3a1509);">
+            <div class="pola-kawung absolute inset-0 pointer-events-none"></div>
+            <div class="absolute -top-14 -right-10 w-40 h-40 rounded-full border-[3px] border-[#c97b3d]/30 pointer-events-none"></div>
+            <svg class="animate-sway absolute bottom-0 right-20 w-8 h-14 text-[#f7ecd9]/15 pointer-events-none hidden sm:block" aria-hidden="true"><use href="#ranting"/></svg>
+            <div class="tumpal-karamel absolute bottom-0 left-0 right-0 pointer-events-none"></div>
+
+            <div class="relative flex items-center gap-3 min-w-0">
+                <span class="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center shrink-0">
+                    <span class="absolute inset-0 rounded-full border border-dashed border-[#e8a35f] animate-spin-slow"></span>
+                    <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#c97b3d] text-[#3a1509] flex items-center justify-center">
+                        <svg class="w-3.5 h-7" aria-hidden="true"><use href="#ranting"/></svg>
+                    </span>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#e8a35f]" x-text="mode === 'edit' ? 'Perbarui Informasi' : 'Fasilitas Baru'"></p>
+                    <h3 class="font-condensed font-black text-2xl sm:text-3xl leading-none truncate" x-text="mode === 'edit' ? 'Edit Fasilitas Unggulan' : 'Tambah Fasilitas Unggulan'"></h3>
                 </div>
-                <button @click="editModal = false" class="w-8 h-8 rounded-full bg-[#f0f4f5] hover:bg-[#dbe6ea] flex items-center justify-center text-[#0F3843] font-bold transition cursor-pointer">✕</button>
+            </div>
+            <button type="button" @click="modal = false" class="relative w-10 h-10 shrink-0 rounded-full border border-[#f7ecd9]/40 hover:bg-white/15 flex items-center justify-center text-[#f7ecd9] font-bold transition cursor-pointer" aria-label="Tutup">✕</button>
+        </div>
+
+        {{-- FORM --}}
+        <form :action="formAction" method="POST" enctype="multipart/form-data" class="flex-1 min-h-0 flex flex-col">
+            @csrf
+            <input type="hidden" name="_method" value="PUT" :disabled="mode !== 'edit'">
+
+            <div class="flex-1 min-h-0 grid md:grid-cols-[1fr_17rem]">
+
+                {{-- KOLOM FORM --}}
+                <div class="overflow-y-auto custom-scrollbar p-5 sm:p-8 space-y-6 relative">
+                    <div class="pola-kawung-gelap absolute inset-0 pointer-events-none"></div>
+
+                    <section class="relative space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center font-condensed font-black text-base shrink-0">01</span>
+                            <div class="min-w-0">
+                                <h4 class="font-condensed font-black text-xl sm:text-2xl text-[#4a1f10] leading-none">Informasi Fasilitas</h4>
+                                <p class="text-[11px] text-[#8a5a44] font-medium mt-0.5">Nama dan label di atas foto</p>
+                            </div>
+                            <span class="flex-1 h-px bg-gradient-to-r from-[#c97b3d]/50 to-transparent"></span>
+                        </div>
+
+                        <div>
+                            <label class="lbl" for="fac_name">Nama Fasilitas</label>
+                            <input type="text" id="fac_name" name="name" x-model="f.name" required placeholder="Contoh: Pantry Lengkap" class="fld">
+                        </div>
+                        <div>
+                            <label class="lbl" for="fac_badge">Label Badge (Atas Foto)</label>
+                            <input type="text" id="fac_badge" name="badge" x-model="f.badge" required placeholder="Contoh: Area Dapur Bersama" class="fld">
+                        </div>
+                    </section>
+
+                    <section class="relative space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center font-condensed font-black text-base shrink-0">02</span>
+                            <div class="min-w-0">
+                                <h4 class="font-condensed font-black text-xl sm:text-2xl text-[#4a1f10] leading-none">Deskripsi Singkat</h4>
+                                <p class="text-[11px] text-[#8a5a44] font-medium mt-0.5">Tampil di bawah nama fasilitas</p>
+                            </div>
+                            <span class="flex-1 h-px bg-gradient-to-r from-[#c97b3d]/50 to-transparent"></span>
+                        </div>
+                        <textarea name="description" rows="3" x-model="f.description" placeholder="Fasilitas memasak higienis & nyaman..." class="fld resize-y"></textarea>
+                        <p class="text-[11px] font-semibold text-[#8a5a44]"><span x-text="(f.description || '').length"></span> karakter</p>
+                    </section>
+
+                    <section class="relative space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center font-condensed font-black text-base shrink-0">03</span>
+                            <div class="min-w-0">
+                                <h4 class="font-condensed font-black text-xl sm:text-2xl text-[#4a1f10] leading-none">Foto Fasilitas</h4>
+                                <p class="text-[11px] text-[#8a5a44] font-medium mt-0.5" x-text="mode === 'edit' ? 'Kosongkan jika tidak ingin mengganti foto' : 'Foto wajib diisi'"></p>
+                            </div>
+                            <span class="flex-1 h-px bg-gradient-to-r from-[#c97b3d]/50 to-transparent"></span>
+                        </div>
+
+                        <label class="dropzone relative flex items-center gap-4 p-3 sm:p-4 rounded-2xl cursor-pointer">
+                            <span class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#f1e3cc] border border-[#e3cfae] overflow-hidden flex items-center justify-center shrink-0 text-[#c97b3d]">
+                                <img x-show="imgSrc" :src="imgSrc" class="w-full h-full object-cover" alt="Pratinjau foto" x-cloak>
+                                <svg x-show="!imgSrc" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-xs font-extrabold text-[#4a1f10] truncate" x-text="fileName || (mode === 'edit' ? 'Klik untuk mengganti foto' : 'Klik untuk memilih foto')"></span>
+                                <span class="block text-[11px] font-bold text-[#8b2611] mt-0.5">Format: .jpg, .jpeg, .png</span>
+                            </span>
+                            <input type="file" name="image" x-ref="file" accept=".jpg, .jpeg, .png" :required="mode !== 'edit'" @change="onFile($event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        </label>
+                    </section>
+                </div>
+
+                {{-- PRATINJAU --}}
+                <aside class="hidden md:flex flex-col gap-4 overflow-y-auto custom-scrollbar p-6 bg-[#4a1f10] text-[#f7ecd9] relative">
+                    <div class="pola-kawung absolute inset-0 pointer-events-none"></div>
+                    <div class="absolute -bottom-20 -left-16 w-56 h-56 rounded-full border-[3px] border-[#c97b3d]/25 pointer-events-none"></div>
+                    <svg class="animate-sway absolute bottom-2 right-3 w-10 h-20 text-[#f7ecd9]/10 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
+
+                    <div class="relative flex items-center gap-2">
+                        <span class="w-2 h-2 rotate-45 bg-[#e8a35f]"></span>
+                        <p class="text-[10px] font-extrabold uppercase tracking-[0.28em] text-[#e8a35f]">Pratinjau Kartu</p>
+                        <span class="h-px flex-1 bg-gradient-to-r from-[#c97b3d] to-transparent"></span>
+                    </div>
+
+                    <div class="relative p-1.5 rounded-t-[4rem] rounded-b-[1.6rem] bg-[#fffaf0]/10 border border-[#c97b3d]/50">
+                        <div class="relative h-72 rounded-t-[3.6rem] rounded-b-[1.3rem] overflow-hidden bg-[#3a1509] flex flex-col justify-end">
+                            <div class="absolute inset-0 flex items-center justify-center text-[#c97b3d]/50">
+                                <svg x-show="!imgSrc" class="w-10 h-20" aria-hidden="true"><use href="#ranting"/></svg>
+                                <img x-show="imgSrc" :src="imgSrc" class="absolute inset-0 w-full h-full object-cover" alt="Pratinjau" x-cloak>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#3a1509] via-[#3a1509]/35 to-transparent"></div>
+                            <div class="relative p-4 space-y-2">
+                                <span class="inline-flex max-w-full bg-[#c97b3d] text-white px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider">
+                                    <span class="truncate" x-text="f.badge || 'Label Badge'"></span>
+                                </span>
+                                <p class="font-condensed font-black text-2xl leading-none" x-text="f.name || 'Nama Fasilitas'"></p>
+                                <p class="text-[11px] text-[#f7ecd9]/75 font-medium line-clamp-2 leading-relaxed" x-text="f.description || 'Nikmati fasilitas eksklusif ini selama menginap.'"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="relative space-y-2.5 text-[11px] text-[#f7ecd9]/75 font-medium leading-relaxed">
+                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Fasilitas ini tampil di halaman utama.</li>
+                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Pratinjau hanya gambaran, data tersimpan setelah menekan tombol simpan.</li>
+                    </ul>
+                </aside>
             </div>
 
-            <form :action="'/admin/villa/facilities/' + activeFacility.id" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
-                @csrf
-                @method('PUT')
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Nama Fasilitas</label>
-                    <input type="text" name="name" x-model="activeFacility.name" required class="w-full p-3 bg-white border border-[#dbe6ea] rounded-2xl font-semibold text-[#0F3843] focus:outline-none focus:ring-2 focus:ring-[#0F3843] shadow-xs">
-                </div>
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Label Badge (Atas Foto)</label>
-                    <input type="text" name="badge" x-model="activeFacility.badge" required class="w-full p-3 bg-white border border-[#dbe6ea] rounded-2xl font-semibold text-[#0F3843] focus:outline-none focus:ring-2 focus:ring-[#0F3843] shadow-xs">
-                </div>
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Deskripsi Singkat</label>
-                    <textarea name="description" rows="3" x-model="activeFacility.description" class="w-full p-3 bg-white border border-[#dbe6ea] rounded-2xl font-medium text-[#0F3843] focus:outline-none focus:ring-2 focus:ring-[#0F3843] shadow-xs"></textarea>
-                </div>
-                <div class="space-y-1">
-                    <label class="block font-extrabold text-[#0F3843] uppercase tracking-wider text-[11px]">Ganti Foto (Opsional, Format: .jpg / .png)</label>
-                    <input type="file" name="image" accept=".jpg, .jpeg, .png" class="w-full p-2.5 bg-white border border-[#dbe6ea] rounded-xl text-xs font-bold file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#dbe6ea] file:text-[#0F3843] cursor-pointer">
-                </div>
-
-                <div class="flex justify-end gap-2 pt-3 border-t border-[#dbe6ea]">
-                    <button type="button" @click="editModal = false" class="px-4 py-2.5 bg-[#dbe6ea] hover:bg-[#c8d6dc] rounded-xl font-bold transition cursor-pointer text-[#0F3843]">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 bg-[#0F3843] hover:bg-[#12414C] text-[#FFA842] rounded-xl font-bold shadow-md transition cursor-pointer">Perbarui</button>
-                </div>
-            </form>
-        </div>
+            {{-- Footer tombol --}}
+            <div class="shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 px-5 sm:px-8 py-4 bg-[#fbf4e6] border-t border-[#c97b3d]/30">
+                <button type="button" @click="modal = false" class="px-6 py-3.5 rounded-full border-[1.5px] border-[#e3cfae] hover:bg-[#f1e3cc] text-xs font-extrabold uppercase tracking-[0.14em] text-[#4a1f10] transition cursor-pointer">Batal</button>
+                <button type="submit" class="btn-simpan px-8 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-[0.14em] cursor-pointer flex items-center justify-center gap-2">
+                    <span x-text="mode === 'edit' ? 'Perbarui' : 'Simpan'"></span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                </button>
+            </div>
+        </form>
     </div>
+</div>
 
 </body>
 </html>
