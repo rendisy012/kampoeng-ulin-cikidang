@@ -8,7 +8,6 @@ use Midtrans\Snap;
 use App\Models\Villa;
 use App\Models\VillaReservation;
 use App\Models\Facility; 
-use App\Models\Addon; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str; // 🌟 Tambahan: Untuk membuat string acak kode booking
 use Carbon\Carbon;
@@ -20,7 +19,6 @@ class VillaPublicController extends Controller
     public function index(Request $request)
     {
         $facilities = Facility::latest()->get(); 
-        $addons = Addon::latest()->get();
 
         $checkIn = $request->input('check_in');
         $checkOut = $request->input('check_out');
@@ -40,14 +38,13 @@ class VillaPublicController extends Controller
             }
         }
 
-        return view('public.villatamu', compact('villas', 'facilities', 'addons', 'checkIn', 'checkOut')); 
+        return view('public.villatamu', compact('villas', 'facilities', 'checkIn', 'checkOut')); 
     }
 
     // Menampilkan detail satu villa tertentu beserta tanggal yang sudah dibooking dan ulasan pengguna
     public function show($id)
     {
         $villa = Villa::with('reviews.user')->findOrFail($id);
-        $addons = Addon::latest()->get();
 
         $reservations = VillaReservation::where('villa_id', $villa->id)
             ->whereIn('status', ['pending', 'confirmed'])
@@ -63,7 +60,7 @@ class VillaPublicController extends Controller
 
         $bookedDates = collect($bookedDates)->unique()->values();
 
-        return view('public.villadetail', compact('villa', 'bookedDates', 'addons'));
+        return view('public.villadetail', compact('villa', 'bookedDates'));
     }
 
     // Menyimpan data reservasi ke database
@@ -108,15 +105,6 @@ class VillaPublicController extends Controller
             $currentDate->addDay();
         }
 
-        $addonsInput = $request->input('addons', []);
-        
-        foreach ($addonsInput as $addonSlug) {
-            $addonDb = Addon::where('slug', $addonSlug)->first();
-            if ($addonDb) {
-                $totalPrice += $addonDb->price;
-            }
-        }
-
         $ktpPath = null;
         if ($request->hasFile('ktp_image')) {
             $file = $request->file('ktp_image');
@@ -137,7 +125,6 @@ class VillaPublicController extends Controller
             'ktp_image'    => $ktpPath,
             'status'       => 'pending',
             'notif'        => 0,
-            'addons'       => $addonsInput,
             'booking_code' => $uniqueBookingCode, // Disimpan ke database untuk validasi QR & Staf
         ]);
 

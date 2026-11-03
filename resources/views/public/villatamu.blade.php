@@ -555,66 +555,6 @@
             </div>
         </div>
 
-        <!-- ============ AKTIVITAS & PAKET BUNDLING ============ -->
-        <div class="mt-14 sm:mt-20">
-            <div class="mb-6 sm:mb-8 reveal">
-                <div class="flex items-center gap-2 mb-2">
-                    <span class="w-2 h-2 rotate-45 bg-[#c97b3d]"></span>
-                    <span class="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#8b2611]">Seru Bersama</span>
-                    <span class="h-px w-10 sm:w-20 bg-gradient-to-r from-[#c97b3d] to-transparent"></span>
-                </div>
-                <h3 class="font-condensed font-black text-3xl sm:text-5xl text-[#4a1f10] leading-none">Aktivitas & Paket Bundling</h3>
-                <p class="text-xs sm:text-sm text-[#8a5a44] mt-2 font-medium">Pilih paket bundling menginap dan aktivitas seru di Cikidang</p>
-            </div>
-
-            @php $paketWarna = ['#4a1f10', '#8b2611', '#6b2a14', '#9a4a1c']; @endphp
-
-            <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 overflow-x-auto sm:overflow-visible no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-3 snap-x snap-mandatory sm:snap-none">
-                @forelse($addons ?? [] as $addon)
-                    @if(!in_array($addon->slug, ['orgen_tunggal', 'memancing', 'api_unggun', 'off_road', 'paintball', 'fun_game', 'joging_track']))
-                        <div class="group shrink-0 w-[84%] min-[480px]:w-[60%] sm:w-full snap-start rounded-[1.6rem] text-[#f7ecd9] relative overflow-hidden shadow-xl flex flex-col justify-between hover:-translate-y-1 transition duration-300"
-                            @style([
-                                'background: ' . $paketWarna[$loop->index % count($paketWarna)] . ';'
-                            ])>
-                            <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-                            <div class="absolute -right-14 -top-14 w-40 h-40 rounded-full border-[3px] border-[#c97b3d]/35 pointer-events-none" aria-hidden="true"></div>
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full border-2 border-[#f7ecd9]/20 pointer-events-none" aria-hidden="true"></div>
-                            <div class="tumpal-karamel absolute top-0 left-0 right-0 pointer-events-none" aria-hidden="true"></div>
-                            <svg class="animate-sway absolute -bottom-2 -left-1 w-10 h-20 text-[#f7ecd9]/10 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
-
-                            <div class="relative z-10 p-5 sm:p-6 pt-7">
-                                @if(!empty($addon->badge))
-                                <span class="inline-block px-3 py-1 rounded-full bg-[#c97b3d] text-[#fff] text-[9px] font-extrabold uppercase tracking-wider mb-3">
-                                    {{ $addon->badge }}
-                                </span>
-                                @endif
-                                <h4 class="font-condensed text-2xl sm:text-3xl font-black text-[#f7ecd9] leading-[0.95]">{{ $addon->name }}</h4>
-
-                                @if(!empty($addon->description))
-                                <div class="mt-4 space-y-1.5 text-xs text-[#f7ecd9]/90 bg-black/20 p-3.5 rounded-2xl border border-[#f7ecd9]/15 font-medium">
-                                    @foreach(explode("\n", $addon->description) as $line)
-                                        @if(trim($line) !== '')
-                                        <div class="flex items-start gap-2"><span class="text-[#e8a35f] shrink-0">◆</span><span>{{ trim($line) }}</span></div>
-                                        @endif
-                                    @endforeach
-                                </div>
-                                @endif
-                            </div>
-
-                            <div class="relative z-10 mx-5 sm:mx-6 mb-5 sm:mb-6 pt-3 border-t border-[#f7ecd9]/20 flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold text-[#f7ecd9]/80">Tarif {{ $addon->unit ?? '/Paket' }}</span>
-                                <span class="text-sm font-black text-[#4a1f10] bg-[#f7ecd9] px-3.5 py-1.5 rounded-full">Rp {{ number_format($addon->price, 0, ',', '.') }}</span>
-                            </div>
-                        </div>
-                    @endif
-                @empty
-                    <div class="col-span-full w-full py-8 text-center text-[#8a5a44] text-xs italic card-krem border-dashed">
-                        Belum ada paket bundling tersedia.
-                    </div>
-                @endforelse
-            </div>
-        </div>
-
         <!-- ============ PROMO BANNER ============ -->
         <div class="mt-14 sm:mt-20 rounded-[1.6rem] sm:rounded-[2rem] overflow-hidden relative shadow-xl bg-[#4a1f10] reveal">
             <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>

@@ -392,14 +392,19 @@
                             </div>
 
                             <!-- Teks kiri -->
-                            <div class="relative z-20 h-full w-[52%] sm:w-[50%] pl-6 sm:pl-14 lg:pl-20 py-6 sm:py-10 flex flex-col justify-center">
+                            <div class="relative z-20 h-full w-[52%] sm:w-[50%] pl-6 sm:pl-14 lg:pl-20 py-4 sm:py-8 flex flex-col justify-center min-h-0">
                                 <div class="flex items-center gap-2 mb-1.5 sm:mb-3">
                                     <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rotate-45 bg-[#c97b3d] shrink-0"></span>
                                     <span class="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#f7ecd9]/85">Spesial Keluarga</span>
                                     <span class="h-px w-6 sm:w-12 bg-gradient-to-r from-[#c97b3d] to-transparent"></span>
                                 </div>
 
-                                <h4 class="font-extrabold uppercase leading-[1.02] line-clamp-3 text-[28px] sm:text-[52px] lg:text-[64px]"
+                                <h4 class="font-extrabold uppercase leading-[1.02] line-clamp-3 break-words"
+                                    :class="paket.name.length > 28
+                                        ? 'text-[18px] sm:text-[32px] lg:text-[40px]'
+                                        : (paket.name.length > 16
+                                            ? 'text-[22px] sm:text-[42px] lg:text-[52px]'
+                                            : 'text-[28px] sm:text-[52px] lg:text-[64px]')"
                                     style="font-family:'Barlow Condensed','Plus Jakarta Sans',sans-serif; text-shadow:none;"
                                     x-text="paket.name"></h4>
 
@@ -660,15 +665,19 @@
         <svg class="animate-sway hidden md:block absolute right-8 bottom-4 w-9 h-[4.5rem] text-[#4a1f10]/15 pointer-events-none -scale-x-100" aria-hidden="true"><use href="#ranting"/></svg>
 
         <div class="relative flex-shrink-0 flex justify-start items-center z-40 ml-2 sm:ml-6">
-            <div class="relative w-28 h-28 sm:w-64 sm:h-64 flex items-center justify-center">
-                <div class="absolute inset-0 rounded-full pointer-events-none" style="background: rgba(201,123,61,0.14);"></div>
-                <div class="absolute -inset-3 sm:-inset-5 rounded-full border-2 border-dashed border-[#c97b3d]/50 animate-spin-slow pointer-events-none"></div>
-                <div class="absolute -inset-6 sm:-inset-10 rounded-full border border-[#c97b3d]/25 pointer-events-none"></div>
-                <span class="absolute -top-4 sm:-top-7 left-2 w-2 h-2 sm:w-3 sm:h-3 rotate-45 bg-[#c97b3d] pointer-events-none"></span>
-                <span class="absolute -bottom-5 sm:-bottom-8 right-4 w-2 h-2 sm:w-2.5 sm:h-2.5 rotate-45 border-2 border-[#4a1f10]/50 pointer-events-none"></span>
+        <div class="relative w-28 h-28 sm:w-64 sm:h-64 flex items-center justify-center">
+            <!-- Ornamen lingkaran (di luar foto) -->
+            <div class="absolute -inset-3 sm:-inset-5 rounded-full border-2 border-dashed border-[#c97b3d]/50 animate-spin-slow pointer-events-none"></div>
+            <div class="absolute -inset-6 sm:-inset-10 rounded-full border border-[#c97b3d]/25 pointer-events-none"></div>
+            <span class="absolute -top-4 sm:-top-7 left-2 w-2 h-2 sm:w-3 sm:h-3 rotate-45 bg-[#c97b3d] pointer-events-none z-10"></span>
+            <span class="absolute -bottom-5 sm:-bottom-8 right-4 w-2 h-2 sm:w-2.5 sm:h-2.5 rotate-45 border-2 border-[#4a1f10]/50 pointer-events-none z-10"></span>
+
+            <!-- Foto di dalam lingkaran: selalu bulat, mengikuti bentuk lingkaran -->
+            <div class="relative w-full h-full rounded-full overflow-hidden"
+                style="background: rgba(201,123,61,0.14); border: 4px solid rgba(201,123,61,0.45); box-shadow: 0 14px 28px -8px rgba(74,31,16,0.45);">
                 <img src="{{ isset($setting->spotlight_image) ? (Str::startsWith($setting->spotlight_image, 'http') ? $setting->spotlight_image : asset('storage/' . $setting->spotlight_image)) : 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80' }}"
-                     alt="Special Item"
-                     class="relative max-w-full max-h-full object-contain filter drop-shadow-xl">
+                    alt="Special Item"
+                    class="absolute inset-0 w-full h-full object-cover rounded-full">
             </div>
         </div>
 

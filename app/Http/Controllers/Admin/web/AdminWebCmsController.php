@@ -135,6 +135,7 @@ class AdminWebCmsController extends Controller {
 
         return back()->with('success', 'Fasilitas berhasil dihapus!');
     }
+    
     // ==========================================
     // 4. KELOLA PAKET AKTIVITAS
     // ==========================================
@@ -147,18 +148,30 @@ class AdminWebCmsController extends Controller {
     public function storePaket(Request $request) {
         $request->validate([
             'nama_aktivitas' => 'required|string|max:255',
-            'gambar' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'deskripsi' => 'nullable|string',
-            'badge' => 'nullable|string'
+            'gambar'         => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'deskripsi'      => 'nullable|string',
+            'badge'          => 'nullable|string',
+            'media.*'        => 'nullable|file|mimes:jpeg,png,jpg,webp,mp4,webm,mov|max:20480'
         ]);
 
+        // Simpan gambar utama / foto sampul
         $gambarPath = $request->file('gambar')->store('paket', 'public');
+
+        // Simpan media tambahan (banyak foto & video)
+        $daftarMedia = [];
+        if ($request->hasFile('media')) {
+            foreach ($request->file('media') as $file) {
+                $pathMedia = $file->store('paket/media', 'public');
+                $daftarMedia[] = $pathMedia;
+            }
+        }
 
         PaketAktivitas::create([
             'nama_aktivitas' => $request->nama_aktivitas,
-            'deskripsi' => $request->deskripsi,
-            'gambar' => $gambarPath,
-            'badge' => $request->badge
+            'deskripsi'      => $request->deskripsi,
+            'gambar'         => $gambarPath,
+            'badge'          => $request->badge,
+            'media'          => $daftarMedia
         ]);
 
         return back()->with('success', 'Paket aktivitas berhasil ditambahkan!');
@@ -166,9 +179,19 @@ class AdminWebCmsController extends Controller {
 
     public function destroyPaket($id) {
         $paket = PaketAktivitas::findOrFail($id);
+        
+        // Hapus foto utama dari storage
         if ($paket->gambar) {
             Storage::disk('public')->delete($paket->gambar);
         }
+
+        // Hapus seluruh file media tambahan (foto & video) dari storage
+        if (!empty($paket->media) && is_array($paket->media)) {
+            foreach ($paket->media as $fileMedia) {
+                Storage::disk('public')->delete($fileMedia);
+            }
+        }
+
         $paket->delete();
 
         return back()->with('success', 'Paket aktivitas berhasil dihapus!');

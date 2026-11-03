@@ -270,7 +270,7 @@
 
                         <div class="hidden lg:flex items-center gap-8 bg-[#4a1f10]/55 backdrop-blur-md px-7 py-2.5 rounded-full border border-[#c97b3d]/40 shadow-sm">
                             <a href="{{ route('home') }}" class="text-sm font-semibold text-white">Beranda</a>
-                            <a href="{{ route('villas.index') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Destinasi</a>
+                            <a href="{{ route('villas.index') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Villa</a>
                             <a href="{{ route('restoran.profile') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Restoran</a>
                             <a href="{{ safe_route('paket.index') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Aktivitas</a>
                             <a href="#berita" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Tentang</a>
@@ -1013,12 +1013,55 @@
             <div class="tumpal-bawah relative z-10" aria-hidden="true"></div>
         </section>
 
-        <!-- ================= PAKET AKTIVITAS ================= -->
-        <section id="aktivitas" class="py-16 sm:py-20 md:py-24 relative scroll-mt-6" x-data="{ activeIndex: 0 }">
+        <!-- ================= PAKET AKTIVITAS (V2 - GAPURA LENGKUNG) ================= -->
+        @php
+            $totalAktivitas = collect($paketAktivitas ?? [])->count();
+            $isVid = function ($f) {
+                return in_array(strtolower(pathinfo($f, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov', 'm4v']);
+            };
+            $mimeOf = function ($f) {
+                return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'webm' ? 'video/webm' : 'video/mp4';
+            };
+        @endphp
+
+        <section id="aktivitas" class="py-16 sm:py-20 md:py-28 relative scroll-mt-6 overflow-hidden"
+                 x-data="{
+                    activeIndex: 0,
+                    total: {{ $totalAktivitas }},
+                    lb: { open: false, src: '' },
+                    go(i) {
+                        if (!this.total) return;
+                        this.activeIndex = (i + this.total) % this.total;
+                        var t = this.$refs.track;
+                        var el = t && t.children[this.activeIndex];
+                        if (t && el && t.scrollWidth > t.clientWidth + 4) {
+                            t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.clientWidth) / 2, behavior: 'smooth' });
+                        }
+                    },
+                    sync() {
+                        var t = this.$refs.track;
+                        if (!t || t.scrollWidth <= t.clientWidth + 4) return;
+                        var c = t.scrollLeft + t.clientWidth / 2, best = 0, bd = 1e9;
+                        for (var i = 0; i < t.children.length; i++) {
+                            var el = t.children[i];
+                            var d = Math.abs(el.offsetLeft + el.clientWidth / 2 - c);
+                            if (d < bd) { bd = d; best = i; }
+                        }
+                        this.activeIndex = best;
+                    }
+                 }"
+                 @keydown.escape.window="lb.open = false">
+
+            {{-- Ornamen latar --}}
+            <span class="hidden lg:block absolute -left-24 top-24 w-72 h-72 rounded-full border border-dashed border-[#c97b3d]/25 animate-spin-slow pointer-events-none" aria-hidden="true"></span>
+            <span class="hidden lg:block absolute -right-32 bottom-10 w-96 h-96 rounded-full border border-[#c97b3d]/15 pointer-events-none" aria-hidden="true"></span>
             <svg class="animate-sway hidden lg:block absolute right-3 top-16 w-14 h-28 text-[#4a1f10]/12 -scale-x-100 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
-            <div class="max-w-container-max mx-auto px-4 sm:px-6 lg:px-10">
-                <div class="text-center mb-10 sm:mb-14 reveal">
-                    <div class="flex items-center justify-center gap-3 mb-3">
+
+            <div class="max-w-container-max mx-auto px-4 sm:px-6 lg:px-10 relative">
+
+                {{-- ===== Judul ===== --}}
+                <div class="text-center mb-12 sm:mb-16 reveal">
+                    <div class="flex items-center justify-center gap-3 mb-4">
                         <span class="h-px w-10 sm:w-20 bg-gradient-to-r from-transparent to-[#c97b3d]"></span>
                         <span class="w-2 h-2 rotate-45 bg-[#c97b3d]"></span>
                         <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.3em] text-[#8b2611]">Paket Aktivitas</span>
@@ -1026,40 +1069,247 @@
                         <span class="h-px w-10 sm:w-20 bg-gradient-to-l from-transparent to-[#c97b3d]"></span>
                     </div>
                     <h2 class="font-condensed font-black text-4xl sm:text-5xl lg:text-6xl text-[#4a1f10] leading-[0.95]">Bangkitkan Jiwa <span class="font-script font-semibold normal-case text-[#8b2611]">Petualang</span></h2>
+                    <p class="mt-4 max-w-xl mx-auto text-sm sm:text-base text-[#6b4a3a] leading-relaxed">Pilih petualanganmu, dari keseruan bersama keluarga sampai ketenangan di tengah alam Cikidang.</p>
                 </div>
-                <div class="flex flex-row overflow-x-auto lg:overflow-x-visible gap-4 sm:gap-6 h-[400px] sm:h-[450px] lg:h-[480px] pb-4 no-scrollbar snap-x snap-mandatory lg:snap-none reveal" style="transition-delay:100ms;">
+
+                {{-- ===== Deretan gapura ===== --}}
+                <div x-ref="track" @scroll.debounce.120ms="sync()"
+                     class="relative flex flex-row overflow-x-auto lg:overflow-x-visible gap-4 sm:gap-5 lg:gap-4 h-[520px] sm:h-[560px] lg:h-[600px] lg:items-end pt-3 pb-6 no-scrollbar snap-x snap-mandatory lg:snap-none reveal"
+                     style="transition-delay:100ms;">
+
                     @forelse($paketAktivitas ?? [] as $index => $item)
-                    <a href="{{ safe_route('paket.index') }}" @mouseenter="activeIndex = {{ $index }}" @click="activeIndex = {{ $index }}" class="group relative cursor-pointer block overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-lg transition-all duration-700 ease-out flex-shrink-0 w-[74vw] max-w-[320px] sm:w-[300px] lg:max-w-none lg:w-auto h-full flex flex-col justify-end p-6 sm:p-8 snap-center lg:snap-align-none" :class="activeIndex === {{ $index }} ? 'lg:flex-[2.5] sm:w-[385px]' : 'lg:flex-[1]' ">
-                        <img alt="{{ $item->nama_aktivitas }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="{{ asset('storage/' . $item->gambar) }}"/>
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#2a0f07]/95 via-[#4a1f10]/45 to-transparent transition-opacity duration-500" :class="activeIndex === {{ $index }} ? 'opacity-95' : 'opacity-75'"></div>
-                        <div class="absolute inset-2.5 rounded-[1.5rem] sm:rounded-[2.1rem] border border-[#c97b3d]/50 pointer-events-none transition-colors duration-500 group-hover:border-[#c97b3d]"></div>
-                        @if($item->badge)
-                        <div class="absolute top-6 left-6 bg-[#f7ecd9] px-3.5 py-1 rounded-full text-[10px] font-bold text-[#4a1f10] uppercase shadow-md z-10 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>{{ $item->badge }}</div>
-                        @endif
-                        <div class="relative z-10 text-[#f7ecd9] transform transition-all duration-500">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>
-                                <span class="h-px w-8 bg-gradient-to-r from-[#c97b3d] to-transparent"></span>
+                    @php
+                        // video pertama = sampul; sisanya (plus foto sampul asli) = kotak foto kecil
+                        $media = is_array($item->media ?? null) ? array_values($item->media) : [];
+                        $coverVideo = null;
+                        $others = [];
+                        foreach ($media as $m) {
+                            if ($coverVideo === null && $isVid($m)) { $coverVideo = $m; continue; }
+                            $others[] = $m;
+                        }
+                        $thumbs = [];
+                        if ($coverVideo) {
+                            $thumbs[] = ['src' => asset('storage/' . $item->gambar), 'video' => false, 'mime' => ''];
+                        }
+                        foreach ($others as $m) {
+                            $thumbs[] = ['src' => asset('storage/' . $m), 'video' => $isVid($m), 'mime' => $mimeOf($m)];
+                        }
+                        $n = count($thumbs);
+                        $nomor = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
+                        $tinggiIdle = $index % 2 ? 'lg:h-[86%]' : 'lg:h-[94%]';
+                    @endphp
+
+                    <article @mouseenter="activeIndex = {{ $index }}" @click="activeIndex = {{ $index }}"
+                         class="group isolate relative cursor-pointer overflow-hidden rounded-t-[8rem] rounded-b-[2rem] sm:rounded-b-[2.5rem] shadow-[0_24px_50px_-18px_rgba(74,31,16,0.6)] transition-all duration-700 ease-out flex-shrink-0 w-[76vw] max-w-[320px] sm:w-[300px] lg:max-w-none lg:w-auto lg:min-w-[150px] h-full lg:self-end flex flex-col justify-end p-6 sm:p-8 snap-center lg:snap-align-none bg-[#2a0f07]"
+                         :class="activeIndex === {{ $index }} ? 'lg:flex-[3] sm:w-[385px] lg:h-full' : 'lg:flex-[1] {{ $tinggiIdle }}'">
+
+                        {{-- ===== SAMPUL ===== --}}
+                        @if($coverVideo)
+                            <div class="absolute inset-0 pointer-events-none" x-data="{ muted: true }">
+                                <video x-ref="v" data-autoplay muted loop playsinline preload="none"
+                                       poster="{{ asset('storage/' . $item->gambar) }}"
+                                       class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110">
+                                    <source src="{{ asset('storage/' . $coverVideo) }}" type="{{ $mimeOf($coverVideo) }}">
+                                </video>
+                                <button type="button"
+                                        x-show="activeIndex === {{ $index }}" x-transition.opacity
+                                        @click.stop="muted = !muted; $refs.v.muted = muted"
+                                        class="pointer-events-auto absolute bottom-6 right-6 z-20 w-9 h-9 rounded-full bg-[#4a1f10]/85 hover:bg-[#8b2611] text-[#f7ecd9] flex items-center justify-center backdrop-blur-sm shadow-md transition-colors focus:outline-none cursor-pointer"
+                                        aria-label="Atur suara">
+                                    <span class="material-symbols-outlined text-lg" x-text="muted ? 'volume_off' : 'volume_up'">volume_off</span>
+                                </button>
                             </div>
-                            <h4 class="font-condensed text-2xl sm:text-3xl font-black leading-none mb-1">{{ $item->nama_aktivitas }}</h4>
-                            <div class="overflow-hidden transition-all duration-500" :class="activeIndex === {{ $index }} ? 'max-h-32 opacity-100 mt-2' : 'max-h-0 opacity-0'">
-                                @if($item->deskripsi)
-                                <p class="text-xs sm:text-sm text-[#f7ecd9]/90 leading-relaxed">{{ $item->deskripsi }}</p>
+                        @else
+                            <img alt="{{ $item->nama_aktivitas }}" loading="lazy"
+                                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
+                                 src="{{ asset('storage/' . $item->gambar) }}"/>
+                        @endif
+
+                        {{-- Gradasi hangat --}}
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#2a0f07] via-[#4a1f10]/50 to-[#2a0f07]/10 transition-opacity duration-500 pointer-events-none"
+                             :class="activeIndex === {{ $index }} ? 'opacity-95' : 'opacity-80'"></div>
+
+                        {{-- Bingkai dalam lengkung + belah ketupat puncak --}}
+                        <div class="absolute inset-2.5 rounded-t-[7.5rem] rounded-b-[1.6rem] sm:rounded-b-[2.1rem] border border-[#c97b3d]/55 pointer-events-none transition-colors duration-500 group-hover:border-[#e8a15c]"></div>
+                        <span class="absolute top-[14px] left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-[#c97b3d] pointer-events-none z-10" aria-hidden="true"></span>
+
+                        {{-- Badge di bawah puncak lengkung --}}
+                        @if($item->badge)
+                        <div class="absolute top-10 left-1/2 -translate-x-1/2 max-w-[68%] bg-[#f7ecd9] px-3.5 py-1 rounded-full text-[10px] font-bold text-[#4a1f10] uppercase tracking-wider shadow-md z-10 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] shrink-0"></span>
+                            <span class="truncate">{{ $item->badge }}</span>
+                        </div>
+                        @endif
+
+                        {{-- ===== KOTAK FOTO KECIL MELAYANG (kanan atas, bisa digeser) ===== --}}
+                        @if($n > 0)
+                        <div class="absolute top-24 right-4 sm:right-5 z-20 flex flex-col items-end gap-2"
+                             x-data="{ t: 0, n: {{ $n }}, sx: 0, moved: false }" @click.stop>
+
+                            <div class="relative transition-all duration-500 ease-out"
+                                 :class="activeIndex === {{ $index }} ? 'w-20 h-20 sm:w-24 sm:h-24' : 'w-14 h-14 sm:w-16 sm:h-16'"
+                                 style="touch-action: pan-y;"
+                                 @pointerdown="sx = $event.clientX; moved = false"
+                                 @pointerup="moved = Math.abs($event.clientX - sx) > 24; if (moved && n > 1) { t = ($event.clientX - sx) < 0 ? (t + 1) % n : (t - 1 + n) % n }">
+
+                                @if($n > 1)
+                                    <span class="absolute inset-0 rotate-6 rounded-2xl bg-[#c97b3d]/80 shadow" aria-hidden="true"></span>
+                                    <span class="absolute inset-0 -rotate-3 rounded-2xl bg-[#f7ecd9]/85 shadow" aria-hidden="true"></span>
                                 @endif
+
+                                <div class="relative w-full h-full rounded-2xl overflow-hidden border-2 border-[#f7ecd9] shadow-lg bg-[#efdcc0]">
+                                    @foreach($thumbs as $i => $th)
+                                        @if($th['video'])
+                                            <video x-show="t === {{ $i }}" x-transition.opacity.duration.300ms
+                                                   data-autoplay muted loop playsinline preload="metadata"
+                                                   class="absolute inset-0 w-full h-full object-cover select-none">
+                                                <source src="{{ $th['src'] }}" type="{{ $th['mime'] }}">
+                                            </video>
+                                        @else
+                                            <img x-show="t === {{ $i }}" x-transition.opacity.duration.300ms
+                                                 src="{{ $th['src'] }}" alt="Foto {{ $item->nama_aktivitas }}" loading="lazy" draggable="false"
+                                                 @click.stop="if (!moved) { lb = { open: true, src: '{{ e(addslashes($th['src'])) }}' } }"
+                                                 class="absolute inset-0 w-full h-full object-cover cursor-zoom-in select-none"/>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            @if($n > 1)
+                            <div class="flex items-center gap-0.5 bg-[#2a0f07]/75 backdrop-blur-sm rounded-full px-1 py-0.5 text-[#f7ecd9] shadow">
+                                <button type="button" @click.stop="t = (t - 1 + n) % n" class="w-5 h-5 flex items-center justify-center rounded-full hover:bg-[#c97b3d] transition-colors focus:outline-none cursor-pointer" aria-label="Foto sebelumnya">
+                                    <span class="material-symbols-outlined text-sm">chevron_left</span>
+                                </button>
+                                <span class="text-[10px] font-bold tabular-nums px-0.5" x-text="(t + 1) + '/' + n">1/{{ $n }}</span>
+                                <button type="button" @click.stop="t = (t + 1) % n" class="w-5 h-5 flex items-center justify-center rounded-full hover:bg-[#c97b3d] transition-colors focus:outline-none cursor-pointer" aria-label="Foto berikutnya">
+                                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                                </button>
+                            </div>
+                            @endif
+                        </div>
+                        @endif
+
+                        {{-- ===== Judul vertikal (desktop, saat card belum aktif) ===== --}}
+                        <div class="hidden lg:flex absolute bottom-9 inset-x-0 max-h-[60%] flex-col items-center gap-3 z-10 pointer-events-none transition-all duration-500"
+                             :class="activeIndex === {{ $index }} ? 'opacity-0 translate-y-4' : 'opacity-100'">
+                            <span class="font-condensed font-black text-lg text-[#e8a15c] leading-none">{{ $nomor }}</span>
+                            <span class="w-px h-6 bg-gradient-to-b from-[#c97b3d] to-transparent"></span>
+                            <span class="font-condensed font-black text-xl xl:text-2xl text-[#f7ecd9] tracking-wide overflow-hidden whitespace-nowrap" style="writing-mode: vertical-rl; transform: rotate(180deg); text-overflow: ellipsis;">{{ $item->nama_aktivitas }}</span>
+                        </div>
+
+                        {{-- ===== TEKS ===== --}}
+                        <div class="relative z-10 text-[#f7ecd9] flex flex-col justify-end h-full pointer-events-none transition-all duration-500"
+                             :class="activeIndex === {{ $index }} ? '' : 'lg:opacity-0 lg:translate-y-4'">
+                            <div class="mt-auto {{ $coverVideo ? 'pr-11' : '' }}">
+                                <div class="flex items-center gap-2 mb-2.5">
+                                    <span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>
+                                    <span class="h-px w-8 bg-gradient-to-r from-[#c97b3d] to-transparent"></span>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#e8a15c]">Aktivitas {{ $nomor }}</span>
+                                </div>
+                                <h4 class="font-condensed text-3xl sm:text-4xl font-black leading-[0.95] mb-1 break-words">{{ $item->nama_aktivitas }}</h4>
+
+                                <div class="overflow-hidden transition-all duration-500"
+                                     :class="activeIndex === {{ $index }} ? 'max-h-64 opacity-100 mt-3' : 'max-h-0 opacity-0'">
+                                    @if($item->deskripsi)
+                                    <div class="pointer-events-auto max-h-32 sm:max-h-36 overflow-y-auto pr-1 mb-4" style="scrollbar-width: thin; scrollbar-color: #c97b3d transparent;">
+                                        <p class="text-xs sm:text-sm text-[#f7ecd9]/90 leading-relaxed">{{ $item->deskripsi }}</p>
+                                    </div>
+                                    @endif
+
+                                    <a href="{{ safe_route('paket.index') }}"
+                                       class="pointer-events-auto inline-flex items-center gap-2 text-xs font-bold text-[#2a0f07] bg-[#f7ecd9] hover:bg-[#c97b3d] hover:text-[#f7ecd9] pl-4 pr-1.5 py-1.5 rounded-full transition-colors shadow-lg">
+                                        <span>Lihat Detail Paket</span>
+                                        <span class="w-7 h-7 rounded-full bg-[#4a1f10] text-[#f7ecd9] flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                                        </span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </a>
+                    </article>
                     @empty
                     <div class="col-span-full text-center py-12 text-[#8a5a44] w-full bg-[#fbf4e6]/80 border border-dashed border-[#4a1f10]/30 rounded-[2.5rem]">
                         <p class="font-bold text-sm">Belum ada paket aktivitas yang tersedia saat ini.</p>
                     </div>
                     @endforelse
                 </div>
+
+                {{-- ===== Navigasi: panah + titik belah ketupat + penghitung ===== --}}
+                @if($totalAktivitas > 1)
+                <div class="mt-6 sm:mt-8 flex items-center justify-center gap-4 sm:gap-6 reveal" style="transition-delay:200ms;">
+                    <button type="button" @click="go(activeIndex - 1)"
+                            class="w-10 h-10 rounded-full border border-[#c97b3d]/60 text-[#4a1f10] hover:bg-[#4a1f10] hover:text-[#f7ecd9] hover:border-[#4a1f10] flex items-center justify-center transition-colors focus:outline-none cursor-pointer" aria-label="Sebelumnya">
+                        <span class="material-symbols-outlined text-xl">arrow_back</span>
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        @for($d = 0; $d < $totalAktivitas; $d++)
+                            <button type="button" @click="go({{ $d }})"
+                                    class="h-2 rotate-45 transition-all duration-500 focus:outline-none cursor-pointer"
+                                    :class="activeIndex === {{ $d }} ? 'w-5 bg-[#8b2611]' : 'w-2 bg-[#c97b3d]/50 hover:bg-[#c97b3d]'"
+                                    aria-label="Aktivitas {{ $d + 1 }}"></button>
+                        @endfor
+                    </div>
+
+                    <button type="button" @click="go(activeIndex + 1)"
+                            class="w-10 h-10 rounded-full border border-[#c97b3d]/60 text-[#4a1f10] hover:bg-[#4a1f10] hover:text-[#f7ecd9] hover:border-[#4a1f10] flex items-center justify-center transition-colors focus:outline-none cursor-pointer" aria-label="Berikutnya">
+                        <span class="material-symbols-outlined text-xl">arrow_forward</span>
+                    </button>
+
+                    <span class="hidden sm:inline font-condensed font-black text-lg text-[#8b2611] tabular-nums" x-text="String(activeIndex + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0')"></span>
+                </div>
+                @endif
             </div>
+
+            {{-- ============ LIGHTBOX FOTO ============ --}}
+            <div x-show="lb.open" x-cloak
+                 x-transition.opacity.duration.250ms
+                 @click.self="lb.open = false"
+                 class="fixed inset-0 z-[90] bg-[#2a0f07]/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+                 role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+                <div class="relative p-1.5 rounded-[2rem] border border-[#c97b3d]/70 bg-[#2a0f07]/40 max-w-5xl w-full">
+                    <img :src="lb.src" alt="" class="w-full max-h-[85vh] object-contain rounded-[1.6rem] bg-[#2a0f07]">
+                    <button @click="lb.open = false" type="button"
+                            class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[#f7ecd9] text-[#4a1f10] hover:bg-[#c97b3d] hover:text-white flex items-center justify-center shadow-lg transition-colors focus:outline-none cursor-pointer"
+                            aria-label="Tutup">
+                        <span class="material-symbols-outlined text-xl">close</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Video autoplay hanya saat terlihat di layar --}}
+            <script>
+                (function () {
+                    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    var vids = document.querySelectorAll('#aktivitas video[data-autoplay]');
+                    if (!vids.length) return;
+
+                    if (reduce || !('IntersectionObserver' in window)) {
+                        vids.forEach(function (v) { v.controls = true; });
+                        return;
+                    }
+
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) {
+                            var v = e.target;
+                            if (e.isIntersecting) {
+                                var p = v.play();
+                                if (p && p.catch) p.catch(function () {});
+                            } else {
+                                v.pause();
+                            }
+                        });
+                    }, { threshold: 0.35 });
+
+                    vids.forEach(function (v) { io.observe(v); });
+                })();
+            </script>
         </section>
 
        <!-- ================= BERITA ================= -->
-        <section x-data="{ showAll: false }" class="py-16 sm:py-20 md:py-24 relative scroll-mt-6" id="berita">
+        <section x-data="{ showAll: false, lb: { open: false, src: '' } }"
+                 @keydown.escape.window="lb.open = false"
+                 class="py-16 sm:py-20 md:py-24 relative scroll-mt-6" id="berita">
             <div class="max-w-container-max mx-auto px-4 sm:px-6 lg:px-10">
 
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10 sm:mb-14 reveal">
@@ -1103,77 +1353,213 @@
                         }
                         return safe_route('artikel.index');
                     };
+
+                    /* ---------- Helper media (kompatibel PHP 7.4+) ---------- */
+                    $isVid = function ($f) {
+                        return in_array(strtolower(pathinfo($f, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov', 'm4v']);
+                    };
+                    $mimeOf = function ($f) {
+                        return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'webm' ? 'video/webm' : 'video/mp4';
+                    };
+
+                    /* Satu foto/video di dalam isi berita */
+                    $figure = function ($src, $video, $ext, $pos, $alt, $compact) {
+                        $w = $compact ? 'sm:w-[44%]' : 'sm:w-[46%]';
+                        if ($pos === 'right') {
+                            $cls = "mb-4 sm:mb-2 sm:float-right $w sm:ml-5 aspect-[4/3]";
+                        } elseif ($pos === 'left') {
+                            $cls = "mb-4 sm:mb-2 sm:float-left $w sm:mr-5 aspect-[4/3]";
+                        } elseif ($pos === 'gallery') {
+                            $cls = 'break-inside-avoid mb-3';
+                        } else {
+                            $cls = 'clear-both w-full my-5 aspect-video';
+                        }
+                        $mime = $ext === 'webm' ? 'video/webm' : 'video/mp4';
+                        $s = e($src);
+
+                        $h  = '<figure x-data="{ muted: true }" class="group relative overflow-hidden rounded-2xl border border-[#c97b3d]/40 bg-[#efdcc0] shadow-sm ' . $cls . '">';
+                        if ($video) {
+                            $vh = $pos === 'gallery' ? 'aspect-video' : 'h-full';
+                            $h .= '<video x-ref="v" data-autoplay muted loop playsinline preload="metadata" class="w-full object-cover ' . $vh . '"><source src="' . $s . '" type="' . $mime . '"></video>';
+                            $h .= '<button type="button" @click.stop="muted = !muted; $refs.v.muted = muted" class="absolute bottom-2.5 left-2.5 z-10 w-8 h-8 rounded-full bg-[#4a1f10]/85 hover:bg-[#8b2611] text-[#f7ecd9] flex items-center justify-center transition-colors focus:outline-none cursor-pointer" aria-label="Atur suara"><span class="material-symbols-outlined text-base" x-text="muted ? \'volume_off\' : \'volume_up\'">volume_off</span></button>';
+                        } else {
+                            $img = $pos === 'gallery' ? 'w-full h-auto' : 'w-full h-full object-cover';
+                            $h .= '<img src="' . $s . '" alt="' . e($alt) . '" loading="lazy" @click="lb = { open: true, src: \'' . e(addslashes($src)) . '\' }" class="' . $img . ' cursor-zoom-in group-hover:scale-105 transition-transform duration-700 ease-out"/>';
+                        }
+                        $h .= '<span class="absolute top-2 right-2 z-10 w-2.5 h-2.5 rotate-45 bg-[#f7ecd9]/90 border border-[#c97b3d] pointer-events-none" aria-hidden="true"></span>';
+                        $h .= '</figure>';
+                        return $h;
+                    };
+
+                    /* Cover: video pertama otomatis jalan, kalau tidak ada pakai gambar sampul */
+                    $cover = function ($item, $url, $compact, $fallback) use ($isVid, $mimeOf) {
+                        $media = is_array($item->media ?? null) ? array_values($item->media) : [];
+                        $coverVideo = null;
+                        $photoCount = 0;
+                        
+                            foreach ($media as $m) {
+                            if ($isVid($m)) {
+                                if ($coverVideo === null) $coverVideo = $m;
+                            } else {
+                                $photoCount++;
+                            }
+                        }
+
+                        $poster = e(asset('storage/' . $item->gambar));
+                        $itemTitle = e($item->judul);
+                        $safeUrl = e($url);
+                        $safeFallback = e($fallback);
+
+                        $h = '<div class="relative w-full h-full overflow-hidden" x-data="{ muted: true }">';
+
+                        if ($coverVideo) {
+                            $videoSrc = e(asset('storage/' . $coverVideo));
+                            $videoType = $mimeOf($coverVideo);
+                            
+                            $h .= '<video class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-autoplay loop muted playsinline poster="' . $poster . '" preload="none" x-ref="v">';
+                            $h .= '<source src="' . $videoSrc . '" type="' . $videoType . '">';
+                            $h .= '</video>';
+                        } else {
+                            $h .= '<img alt="' . $itemTitle . '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" onerror="this.onerror=null;this.src=\'' . $safeFallback . '\'" src="' . $poster . '"/>';
+                        }
+
+                        $h .= '<a aria-label="' . $itemTitle . '" class="absolute inset-0 z-10" href="' . $safeUrl . '"></a>';
+
+                        if ($compact) {
+                            if ($coverVideo) {
+                                $h .= '<span class="absolute bottom-1.5 left-1.5 z-20 w-6 h-6 rounded-full bg-[#4a1f10]/85 text-[#f7ecd9] flex items-center justify-center pointer-events-none">';
+                                $h .= '<span class="material-symbols-outlined text-[14px]">play_arrow</span>';
+                                $h .= '</span>';
+                            }
+                        } else {
+                            $h .= '<div class="absolute inset-0 bg-gradient-to-t from-[#2a0f07]/55 via-transparent to-transparent pointer-events-none"></div>';
+                            $h .= '<div class="absolute top-4 right-4 z-20 flex items-center gap-2 pointer-events-none">';
+                            
+                            if ($coverVideo) {
+                                $h .= '<span class="flex items-center gap-1.5 bg-[#4a1f10]/85 backdrop-blur-sm text-[#f7ecd9] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">';
+                                $h .= '<span class="relative flex w-1.5 h-1.5"><span class="absolute inline-flex w-full h-full rounded-full bg-[#e8a15c] opacity-75 animate-ping"></span><span class="relative inline-flex w-1.5 h-1.5 rounded-full bg-[#e8a15c]"></span></span>Video';
+                                $h .= '</span>';
+                            }
+                            
+                            if ($photoCount > 0) {
+                                $h .= '<span class="flex items-center gap-1 bg-[#f7ecd9]/95 text-[#4a1f10] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">';
+                                $h .= '<span class="material-symbols-outlined text-[13px]">photo_library</span>' . $photoCount . ' Foto';
+                                $h .= '</span>';
+                            }
+                            
+                            $h .= '</div>';
+                            
+                            if ($coverVideo) {
+                                $h .= '<button type="button" @click.stop.prevent="muted = !muted; $refs.v.muted = muted" class="absolute bottom-4 left-4 z-20 w-10 h-10 rounded-full bg-[#4a1f10]/85 hover:bg-[#8b2611] text-[#f7ecd9] flex items-center justify-center backdrop-blur-sm shadow-md transition-colors focus:outline-none cursor-pointer" aria-label="Atur suara">';
+                                $h .= '<span class="material-symbols-outlined text-xl" x-text="muted ? \'volume_off\' : \'volume_up\'">volume_off</span>';
+                                $h .= '</button>';
+                            }
+                        }
+
+                        $h .= '</div>';
+                        return $h;
+                    };
+                    
+                    /* Isi berita gaya koran: foto menyisip kanan / kiri / selebar kolom, sisanya galeri */
+                    $body = function ($item, $compact) use ($isVid, $figure) {
+                        $media = is_array($item->media ?? null) ? array_values($item->media) : [];
+
+                        $coverKey = null;
+                        foreach ($media as $k => $m) {
+                            if ($isVid($m)) { $coverKey = $k; break; }
+                        }
+                        $queue = [];
+                        foreach ($media as $k => $m) {
+                            if ($k === $coverKey) continue;
+                            $queue[] = [
+                                'src'   => asset('storage/' . $m),
+                                'video' => $isVid($m),
+                                'ext'   => strtolower(pathinfo($m, PATHINFO_EXTENSION)),
+                            ];
+                        }
+
+                        $text  = trim((string) ($item->deskripsi ?? ''));
+                        $paras = array_values(array_filter(array_map('trim', preg_split('/\R+/u', $text) ?: [])));
+                        if (count($paras) === 1 && mb_strlen($paras[0]) > 280) {
+                            $sent  = preg_split('/(?<=[.!?])\s+/u', $paras[0], -1, PREG_SPLIT_NO_EMPTY);
+                            $paras = array_map(function ($c) { return implode(' ', $c); }, array_chunk($sent, 3));
+                        }
+
+                        $cycle    = ['right', 'left', 'wide'];
+                        $leftover = array_slice($queue, count($paras));
+                        $size     = $compact ? 'text-xs' : 'text-sm sm:text-base';
+                        $drop     = 'first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-5xl first-letter:leading-[0.85] first-letter:font-black first-letter:font-display first-letter:text-[#8b2611]';
+
+                        $h = '<div class="flow-root ' . $size . ' text-[#6b4a3a] leading-relaxed text-justify hyphens-auto" lang="id">';
+                        foreach ($paras as $i => $p) {
+                            $m   = isset($queue[$i]) ? $queue[$i] : null;
+                            $pos = $cycle[$i % 3];
+                            if ($m && $pos !== 'wide') {
+                                $h .= $figure($m['src'], $m['video'], $m['ext'], $pos, $item->judul, $compact);
+                            }
+                            $h .= '<p class="mb-3 ' . ($i === 0 ? $drop : '') . '">' . e($p) . '</p>';
+                            if ($m && $pos === 'wide') {
+                                $h .= $figure($m['src'], $m['video'], $m['ext'], 'wide', $item->judul, $compact);
+                            }
+                        }
+                        if (count($leftover) > 0) {
+                            $h .= '<div class="clear-both mt-5 pt-4 border-t border-dashed border-[#c97b3d]/50">';
+                            $h .= '<div class="flex items-center gap-2 mb-3"><span class="w-2 h-2 rotate-45 bg-[#c97b3d]"></span><span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#8b2611]">Galeri</span></div>';
+                            $h .= '<div class="columns-2 ' . ($compact ? '' : 'sm:columns-3') . ' gap-3">';
+                            foreach ($leftover as $m) {
+                                $h .= $figure($m['src'], $m['video'], $m['ext'], 'gallery', $item->judul, $compact);
+                            }
+                            $h .= '</div></div>';
+                        }
+                        $h .= '</div>';
+                        return $h;
+                    };
                 @endphp
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
 
+                    {{-- ============ BERITA UTAMA ============ --}}
                     @if($featuredBerita)
                     <div class="lg:col-span-7 reveal" x-data="{ open: false }">
-                        <div class="block">
-                            <a href="{{ $getDetailUrl($featuredBerita) }}" class="group block">
-                                <div class="p-1.5 rounded-[2.4rem] border border-[#c97b3d]/50 group-hover:border-[#c97b3d] transition mb-5">
-                                    <div class="rounded-[2rem] overflow-hidden shadow-lg relative aspect-[16/10] sm:aspect-video w-full bg-[#efdcc0]">
-                                        <img alt="{{ $featuredBerita->judul }}"
-                                            loading="lazy"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                                            src="{{ asset('storage/' . $featuredBerita->gambar) }}"
-                                            onerror="this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80'"/>
-                                        <div class="absolute inset-0 bg-gradient-to-t from-[#2a0f07]/50 via-transparent to-transparent"></div>
-                                        <div class="absolute top-4 left-4 bg-[#f7ecd9] px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-                                            <span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>
-                                            <span class="text-[10px] font-black text-[#4a1f10] uppercase tracking-widest">{{ $featuredBerita->kategori ?? 'Berita' }}</span>
-                                        </div>
+                        <div class="group">
+                            <div class="p-1.5 rounded-[2.4rem] border border-[#c97b3d]/50 group-hover:border-[#c97b3d] transition mb-5">
+                                <div class="rounded-[2rem] overflow-hidden shadow-lg relative aspect-[16/10] sm:aspect-video w-full bg-[#efdcc0]">
+                                    {!! $cover($featuredBerita, $getDetailUrl($featuredBerita), false, 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80') !!}
+                                    <div class="absolute top-4 left-4 z-20 bg-[#f7ecd9] px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5 pointer-events-none">
+                                        <span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>
+                                        <span class="text-[10px] font-black text-[#4a1f10] uppercase tracking-widest">{{ $featuredBerita->kategori ?? 'Berita' }}</span>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-2 text-xs text-[#8a5a44] font-medium mb-2">
+                                <span class="material-symbols-outlined text-sm">calendar_today</span>
+                                <span>{{ isset($featuredBerita->created_at) ? \Carbon\Carbon::parse($featuredBerita->created_at)->format('d M Y') : date('d M Y') }}</span>
+                            </div>
+                            <a href="{{ $getDetailUrl($featuredBerita) }}" class="group">
+                                <h3 class="font-display text-2xl sm:text-3xl text-[#4a1f10] group-hover:text-[#8b2611] transition-colors leading-snug font-bold mb-3">
+                                    {{ $featuredBerita->judul }}
+                                </h3>
                             </a>
 
-                            <div>
-                                <div class="flex items-center gap-2 text-xs text-[#8a5a44] font-medium mb-2">
-                                    <span class="material-symbols-outlined text-sm">calendar_today</span>
-                                    <span>{{ isset($featuredBerita->created_at) ? \Carbon\Carbon::parse($featuredBerita->created_at)->format('d M Y') : date('d M Y') }}</span>
-                                </div>
-                                <a href="{{ $getDetailUrl($featuredBerita) }}" class="group">
-                                    <h3 class="font-display text-2xl sm:text-3xl text-[#4a1f10] group-hover:text-[#8b2611] transition-colors leading-snug font-bold mb-3">
-                                        {{ $featuredBerita->judul }}
-                                    </h3>
-                                </a>
+                            <p x-show="!open" class="text-[#6b4a3a] leading-relaxed text-sm sm:text-base line-clamp-3 mb-4">
+                                {{ Str::limit(strip_tags($featuredBerita->deskripsi ?? ''), 150) }}
+                            </p>
 
-                                <p x-show="!open" class="text-[#6b4a3a] leading-relaxed text-sm sm:text-base line-clamp-3 mb-4">
-                                    {{ Str::limit(strip_tags($featuredBerita->deskripsi ?? ''), 150) }}
-                                </p>
-
-                                <div x-show="open" x-cloak class="text-[#6b4a3a] leading-relaxed text-sm sm:text-base mb-4 space-y-3 transition-all duration-300">
-                                    {!! nl2br(e($featuredBerita->deskripsi ?? '')) !!}
-                                </div>
-
-                                <!-- ========================================== -->
-                                <!-- GRID MEDIA TAMBAHAN (FOTO & VIDEO) - FEATURED -->
-                                <!-- ========================================== -->
-                                @if(!empty($featuredBerita->media) && is_array($featuredBerita->media) && count($featuredBerita->media) > 0)
-                                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
-                                        @foreach($featuredBerita->media as $fileMedia)
-                                            @php
-                                                $ext = strtolower(pathinfo($fileMedia, PATHINFO_EXTENSION));
-                                                $isVideo = in_array($ext, ['mp4', 'webm', 'mov']);
-                                            @endphp
-                                            <div class="rounded-xl overflow-hidden bg-[#efdcc0] border border-[#c97b3d]/30 relative aspect-square">
-                                                @if($isVideo)
-                                                    <video controls class="w-full h-full object-cover">
-                                                        <source src="{{ asset('storage/' . $fileMedia) }}" type="video/mp4">
-                                                    </video>
-                                                @else
-                                                    <img src="{{ asset('storage/' . $fileMedia) }}" class="w-full h-full object-cover hover:scale-105 transition duration-500" alt="Media Tambahan">
-                                                @endif
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endif
-
-                                <button @click="open = !open" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#8b2611] hover:text-[#6d1c0b] uppercase tracking-wider transition-colors focus:outline-none cursor-pointer min-h-[36px]">
-                                    <span x-text="open ? 'Tutup Deskripsi' : 'Baca Selengkapnya'"></span>
-                                    <span class="material-symbols-outlined text-sm transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
-                                </button>
+                            <div x-show="open" x-cloak
+                                 x-transition:enter="transition ease-out duration-500"
+                                 x-transition:enter-start="opacity-0 translate-y-2"
+                                 x-transition:enter-end="opacity-100 translate-y-0"
+                                 class="mb-4 pt-4 border-t border-[#4a1f10]/15">
+                                {!! $body($featuredBerita, false) !!}
                             </div>
+
+                            <button @click="open = !open" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#8b2611] hover:text-[#6d1c0b] uppercase tracking-wider transition-colors focus:outline-none cursor-pointer min-h-[36px]">
+                                <span x-text="open ? 'Tutup Deskripsi' : 'Baca Selengkapnya'"></span>
+                                <span class="material-symbols-outlined text-sm transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
+                            </button>
                         </div>
                     </div>
                     @else
@@ -1182,20 +1568,17 @@
                     </div>
                     @endif
 
+                    {{-- ============ BERITA PENDUKUNG ============ --}}
                     <div class="lg:col-span-5 space-y-4">
                         @forelse($supportingBeritas as $item)
-                        <div x-data="{ open: false }" 
-                            class="reveal relative bg-[#fbf4e6]/80 p-3.5 sm:p-4 rounded-[2rem] border border-[#4a1f10]/15 shadow-sm hover:shadow-md hover:border-[#c97b3d] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-center overflow-hidden" 
+                        <div x-data="{ open: false }"
+                            class="reveal relative bg-[#fbf4e6]/80 p-3.5 sm:p-4 rounded-[2rem] border border-[#4a1f10]/15 shadow-sm hover:shadow-md hover:border-[#c97b3d] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-center overflow-hidden"
                             style="--tw-delay: {{ $loop->index * 90 }}ms; transition-delay: var(--tw-delay);">
                             <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rotate-45 bg-[#c97b3d]/70" aria-hidden="true"></span>
                             <div class="flex gap-4 items-center">
-                                <a href="{{ $getDetailUrl($item) }}" class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-[1.5rem] overflow-hidden relative shadow-sm bg-[#efdcc0] block group">
-                                    <img alt="{{ $item->judul }}"
-                                        loading="lazy"
-                                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                                        src="{{ asset('storage/' . $item->gambar) }}"
-                                        onerror="this.src='https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&auto=format&fit=crop&q=80'"/>
-                                </a>
+                                <div class="group w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-[1.5rem] overflow-hidden relative shadow-sm bg-[#efdcc0]">
+                                    {!! $cover($item, $getDetailUrl($item), true, 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&auto=format&fit=crop&q=80') !!}
+                                </div>
 
                                 <div class="flex flex-col justify-center min-w-0 flex-1 py-1 pr-1">
                                     <span class="text-[#8b2611] font-extrabold text-[10px] uppercase tracking-widest mb-1 block">{{ $item->kategori ?? 'Artikel' }}</span>
@@ -1219,31 +1602,8 @@
                                 </div>
                             </div>
 
-                            <div x-show="open" x-cloak class="mt-3 pt-3 border-t border-[#4a1f10]/15 text-xs text-[#6b4a3a] leading-relaxed transition-all duration-300 space-y-3">
-                                <div>{!! nl2br(e($item->deskripsi ?? '')) !!}</div>
-
-                                <!-- ========================================== -->
-                                <!-- MEDIA TAMBAHAN - SUPPORTING BERITA -->
-                                <!-- ========================================== -->
-                                @if(!empty($item->media) && is_array($item->media) && count($item->media) > 0)
-                                    <div class="grid grid-cols-3 gap-2 pt-2">
-                                        @foreach($item->media as $fileMedia)
-                                            @php
-                                                $ext = strtolower(pathinfo($fileMedia, PATHINFO_EXTENSION));
-                                                $isVideo = in_array($ext, ['mp4', 'webm', 'mov']);
-                                            @endphp
-                                            <div class="rounded-lg overflow-hidden bg-[#efdcc0] relative aspect-square border border-[#c97b3d]/30">
-                                                @if($isVideo)
-                                                    <video controls class="w-full h-full object-cover">
-                                                        <source src="{{ asset('storage/' . $fileMedia) }}" type="video/mp4">
-                                                    </video>
-                                                @else
-                                                    <img src="{{ asset('storage/' . $fileMedia) }}" class="w-full h-full object-cover" alt="Media">
-                                                @endif
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endif
+                            <div x-show="open" x-cloak class="mt-3 pt-3 border-t border-[#4a1f10]/15 transition-all duration-300">
+                                {!! $body($item, true) !!}
                             </div>
                         </div>
                         @empty
@@ -1257,6 +1617,7 @@
 
                 </div>
 
+                {{-- ============ BERITA LAINNYA ============ --}}
                 <div x-show="showAll"
                     x-cloak
                     x-transition:enter="transition ease-out duration-500"
@@ -1273,17 +1634,13 @@
                     </div>
 
                     @if($extraBeritas->count() > 0)
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
                             @foreach($extraBeritas as $extra)
                             <div x-data="{ open: false }" class="bg-[#fbf4e6]/80 p-4 rounded-[2rem] border border-[#4a1f10]/15 shadow-sm hover:shadow-md hover:border-[#c97b3d] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                                 <div>
-                                    <a href="{{ $getDetailUrl($extra) }}" class="w-full h-48 rounded-[1.5rem] overflow-hidden relative shadow-sm bg-[#efdcc0] block group mb-4">
-                                        <img alt="{{ $extra->judul }}"
-                                            loading="lazy"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                                            src="{{ asset('storage/' . $extra->gambar) }}"
-                                            onerror="this.src='https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&auto=format&fit=crop&q=80'"/>
-                                    </a>
+                                    <div class="group w-full h-48 rounded-[1.5rem] overflow-hidden relative shadow-sm bg-[#efdcc0] mb-4">
+                                        {!! $cover($extra, $getDetailUrl($extra), true, 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&auto=format&fit=crop&q=80') !!}
+                                    </div>
 
                                     <span class="text-[#8b2611] font-extrabold text-[10px] uppercase tracking-widest mb-1 block">{{ $extra->kategori ?? 'Artikel' }}</span>
                                     <a href="{{ $getDetailUrl($extra) }}" class="group">
@@ -1296,31 +1653,8 @@
                                         {{ Str::limit(strip_tags($extra->deskripsi ?? ''), 90) }}
                                     </p>
 
-                                    <div x-show="open" x-cloak class="text-xs text-[#6b4a3a] mb-3 space-y-3">
-                                        <div>{!! nl2br(e($extra->deskripsi ?? '')) !!}</div>
-
-                                        <!-- ========================================== -->
-                                        <!-- MEDIA TAMBAHAN - EXTRA BERITAS -->
-                                        <!-- ========================================== -->
-                                        @if(!empty($extra->media) && is_array($extra->media) && count($extra->media) > 0)
-                                            <div class="grid grid-cols-3 gap-2 pt-1">
-                                                @foreach($extra->media as $fileMedia)
-                                                    @php
-                                                        $ext = strtolower(pathinfo($fileMedia, PATHINFO_EXTENSION));
-                                                        $isVideo = in_array($ext, ['mp4', 'webm', 'mov']);
-                                                    @endphp
-                                                    <div class="rounded-lg overflow-hidden bg-[#efdcc0] relative aspect-square border border-[#c97b3d]/30">
-                                                        @if($isVideo)
-                                                            <video controls class="w-full h-full object-cover">
-                                                                <source src="{{ asset('storage/' . $fileMedia) }}" type="video/mp4">
-                                                            </video>
-                                                        @else
-                                                            <img src="{{ asset('storage/' . $fileMedia) }}" class="w-full h-full object-cover" alt="Media">
-                                                        @endif
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        @endif
+                                    <div x-show="open" x-cloak class="mb-3">
+                                        {!! $body($extra, true) !!}
                                     </div>
                                 </div>
 
@@ -1346,6 +1680,50 @@
                 </div>
 
             </div>
+
+            {{-- ============ LIGHTBOX FOTO ============ --}}
+            <div x-show="lb.open" x-cloak
+                 x-transition.opacity.duration.250ms
+                 @click.self="lb.open = false"
+                 class="fixed inset-0 z-[90] bg-[#2a0f07]/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+                 role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+                <div class="relative p-1.5 rounded-[2rem] border border-[#c97b3d]/70 bg-[#2a0f07]/40 max-w-5xl w-full">
+                    <img :src="lb.src" alt="" class="w-full max-h-[85vh] object-contain rounded-[1.6rem] bg-[#2a0f07]">
+                    <button @click="lb.open = false" type="button"
+                            class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[#f7ecd9] text-[#4a1f10] hover:bg-[#c97b3d] hover:text-white flex items-center justify-center shadow-lg transition-colors focus:outline-none cursor-pointer"
+                            aria-label="Tutup">
+                        <span class="material-symbols-outlined text-xl">close</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Video autoplay hanya saat terlihat di layar --}}
+            <script>
+                (function () {
+                    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    var vids = document.querySelectorAll('#berita video[data-autoplay]');
+                    if (!vids.length) return;
+
+                    if (reduce || !('IntersectionObserver' in window)) {
+                        vids.forEach(function (v) { v.controls = true; });
+                        return;
+                    }
+
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) {
+                            var v = e.target;
+                            if (e.isIntersecting) {
+                                var p = v.play();
+                                if (p && p.catch) p.catch(function () {});
+                            } else {
+                                v.pause();
+                            }
+                        });
+                    }, { threshold: 0.35 });
+
+                    vids.forEach(function (v) { io.observe(v); });
+                })();
+            </script>
         </section>
         <!-- ================= LOKASI & PETA ================= -->
         <section class="py-16 sm:py-20 md:py-24 relative bg-[#f7ecd9]/70 overflow-hidden scroll-mt-6" id="lokasi">
