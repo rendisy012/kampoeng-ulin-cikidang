@@ -3,102 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupa Kata Sandi - Kampoeng Ulin Cikidang</title>
-    
-    {{-- CDN Tailwind CSS & Alpine.js --}}
+    <title>Reset Password - Kampoeng Ulin Cikidang</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    {{-- Google Fonts: Poppins --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #0F3843 0%, #18414D 100%);
-            margin: 0;
-            padding: 0;
-        }
-
-        .input-box {
-            background-color: #f0f4f5;
-            border: 1px solid #dbe6ea;
-            outline: none;
-            border-radius: 12px;
-            padding: 12px 16px;
-            font-size: 13px;
-            width: 100%;
-            color: #0F3843;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-
-        .input-box:focus {
-            background-color: #ffffff;
-            border-color: #0F3843;
-            box-shadow: 0 0 0 3px rgba(15, 56, 67, 0.12);
-        }
-
-        .input-box::placeholder {
-            color: #94a3b8;
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #3a1509; color: #4a1f10; }
+        .font-condensed { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+        .input-box { background-color: #fffdf8; border: 1.5px solid #e3cfae; border-radius: 14px; padding: 12px 14px 12px 50px; width: 100%; color: #4a1f10; font-weight: 500; outline: none; }
+        .input-box:focus { border-color: #c97b3d; box-shadow: 0 0 0 4px rgba(201, 123, 61, 0.2); }
+        .chip { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: #f1e3cc; color: #4a1f10; }
+        .btn-submit { background: #4a1f10; color: #e8a35f; transition: background .25s ease; }
+        .btn-submit:hover { background: #6b2a14; }
     </style>
 </head>
-<body class="min-h-screen w-full flex items-center justify-center p-4 md:p-8 text-stone-800">
-
-    {{-- CONTAINER UTAMA CARD --}}
-    <div class="relative w-full max-w-md bg-white rounded-[30px] shadow-2xl overflow-hidden p-8 sm:p-10 border border-[#dbe6ea] my-auto text-center">
-
-        {{-- HEADER / LOGO INFO --}}
-        <div class="mb-6">
-            <span class="text-[10px] font-bold tracking-widest uppercase text-[#FFA842]">Kampoeng Ulin Cikidang</span>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F3843] mt-1 mb-2">Reset Kata Sandi</h2>
-            <p class="text-xs text-stone-500 font-medium leading-relaxed">
-                Masukkan alamat email terdaftar Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
-            </p>
+<body class="min-h-screen w-full flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#fbf4e6] p-8 rounded-[2.2rem] shadow-2xl border border-[#c97b3d]/50">
+        <div class="text-center mb-6">
+            <h1 class="font-condensed font-black text-3xl text-[#4a1f10]">Reset Password</h1>
+            <p class="text-xs text-[#8a5a44] mt-1">Masukkan email akun Anda dan buat password baru.</p>
         </div>
 
-        {{-- PESAN SUKSES / STATUS --}}
-        @if (session('status'))
-            <div class="mb-5 text-xs text-center text-emerald-700 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 font-semibold shadow-2xs">
-                {{ session('status') }}
+        @if ($errors->any())
+            <div class="mb-4 p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200">
+                <ul class="list-disc pl-4">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
-        {{-- FORM --}}
-        <form action="{{ route('password.email') }}" method="POST" class="space-y-4">
+        <form action="{{ route('password.simple.update') }}" method="POST" class="space-y-4">
             @csrf
-            
-            {{-- INPUT EMAIL --}}
-            <div class="w-full text-left space-y-1">
-                <label class="block text-[11px] font-bold text-stone-600 uppercase tracking-wide">Email Akun</label>
-                <input type="email" 
-                       name="email" 
-                       placeholder="nama@email.com"
-                       value="{{ old('email') }}"
-                       required 
-                       autofocus
-                       class="input-box">
-                @error('email') 
-                    <span class="text-rose-600 text-[10px] block pl-1 font-semibold">{{ $message }}</span> 
-                @enderror
+            <div class="relative">
+                <span class="chip"><i class="fa-solid fa-envelope"></i></span>
+                <input type="email" name="email" placeholder="Email akun Anda" value="{{ old('email') }}" required class="input-box">
             </div>
 
-            {{-- TOMBOL KIRIM LINK & KEMBALI --}}
-            <div class="space-y-3 pt-2">
-                <button type="submit" class="w-full bg-[#0F3843] text-[#FFA842] text-xs font-bold py-3.5 rounded-xl tracking-wider uppercase hover:bg-[#18414D] transition shadow-md cursor-pointer">
-                    Kirim Link Reset
-                </button>
+            <div class="relative">
+                <span class="chip"><i class="fa-solid fa-lock"></i></span>
+                <input type="password" name="password" placeholder="Password Baru (Min. 8 karakter)" required class="input-box">
+            </div>
 
-                <a href="{{ route('login') }}" class="block w-full text-center text-xs font-semibold py-3 rounded-xl text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
-                    Kembali ke Halaman Masuk
-                </a>
+            <div class="relative">
+                <span class="chip"><i class="fa-solid fa-lock"></i></span>
+                <input type="password" name="password_confirmation" placeholder="Konfirmasi Password Baru" required class="input-box">
+            </div>
+
+            <button type="submit" class="btn-submit w-full py-3 rounded-xl text-xs font-extrabold tracking-widest uppercase cursor-pointer">
+                Ubah Password
+            </button>
+
+            <div class="text-center mt-4">
+                <a href="{{ route('login') }}" class="text-xs text-[#8a5a44] hover:underline font-semibold">Kembali ke Login</a>
             </div>
         </form>
-
     </div>
-
 </body>
 </html>

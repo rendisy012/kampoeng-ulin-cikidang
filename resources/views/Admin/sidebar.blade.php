@@ -30,7 +30,6 @@
             ['Scanner Tiket', 'admin.villa.scanner', 'admin.villa.scanner*', 'scan', 0],
             ['Katalog Villa', 'admin.villa.catalog.index', 'admin.villa.catalog.*', 'home', 0],
             ['Fasilitas Villa', 'admin.villa.facilities.index', 'admin.villa.facilities.*', 'spark', 0],
-            ['Add-on & Paket', 'admin.villa.addons.index', 'admin.villa.addons.*', 'box', 0],
             ['Pusat Layanan', 'admin.villa.service.index', 'admin.villa.service.*', 'chat', $unreadServiceCount ?? 0],
             ['Reservasi', 'admin.villa.reservations.index', 'admin.villa.reservations.*', 'cal', $newReservationsCount ?? 0],
         ]],

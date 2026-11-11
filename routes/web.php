@@ -8,9 +8,10 @@ use App\Http\Controllers\Public\RestaurantPublicController;
 use App\Http\Controllers\Public\VillaPublicController;
 use App\Http\Controllers\Public\RestoController; // <-- TAMBAHAN CONTROLLER BARU
 
-// Controller User/tamu
+// Controller User/Pelanggan
 use App\Http\Controllers\user\ProfileController;
 use App\Http\Controllers\user\UserReviewController;
+use App\Http\Controllers\User\ResetController;
 
 // Controller Admin Terpusat
 use App\Http\Controllers\Admin\web\DashboardController as AdminWebDashboard;
@@ -23,7 +24,6 @@ use App\Http\Controllers\Admin\villa\KatalogVillaController;
 use App\Http\Controllers\Admin\villa\ReservasiVillaController;
 use App\Http\Controllers\Admin\villa\FacilityController;
 use App\Http\Controllers\Admin\villa\ReportSettingController;
-use App\Http\Controllers\Admin\villa\AddonController;
 use App\Http\Controllers\Admin\villa\ServiceChatController;
 
 
@@ -47,8 +47,6 @@ Route::get('/daftar-villa', [VillaPublicController::class, 'index'])->name('vill
 // Halaman Detail Villa Publik
 Route::get('/villa/{id}', [VillaPublicController::class, 'show'])->name('villas.show');
 
-// RUTE WEBHOOK 
-Route::post('/api/midtrans/notification', [VillaPublicController::class, 'handleWebhook']);
 
 // Rute Reservasi (Wajib Login / Auth)
 Route::middleware('auth')->group(function () {
@@ -75,22 +73,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 
-    // Rute Lupa Password
-    Route::get('/forgot-password', function () {
-        return view('auth.forgot-password');
-    })->name('password.request');
-
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
-
-    Route::get('/reset-password/{token}', function ($token) {
-        return view('auth.reset-password', ['token' => $token]);
-    })->name('password.reset');
-
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+    // Rute Lupa Password (Menggunakan Reset Simpel Tanpa Email SMTP)
+    Route::get('/forgot-password', [ResetController::class, 'showForm'])->name('password.request');
+    Route::post('/forgot-password', [ResetController::class, 'update'])->name('password.simple.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
-
 /*
 |--------------------------------------------------------------------------
 | 3. DASHBOARD / PANEL MULTI ROLE (HARUS LOGIN)
@@ -207,12 +195,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/facilities', [FacilityController::class, 'store'])->name('facilities.store');
             Route::put('/facilities/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
             Route::delete('/facilities/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
-
-            // Kelola Add-on & Paket Tambahan
-            Route::get('/addons', [AddonController::class, 'index'])->name('addons.index');
-            Route::post('/addons', [AddonController::class, 'store'])->name('addons.store');
-            Route::put('/addons/{id}', [AddonController::class, 'update'])->name('addons.update');
-            Route::delete('/addons/{id}', [AddonController::class, 'destroy'])->name('addons.destroy');
 
             // Laporan Pendapatan & Pengaturan Akun (TETAP SEPERTI ASLINYA: reports.index)
             Route::get('/reports', [ReportSettingController::class, 'indexReports'])->name('reports.index');

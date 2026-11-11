@@ -9,9 +9,11 @@ use App\Models\Villa;
 use App\Models\VillaReservation;
 use App\Models\Facility; 
 use Illuminate\Http\Request;
-use Illuminate\Support\Str; // 🌟 Tambahan: Untuk membuat string acak kode booking
+use Illuminate\Support\Str; 
+use Illuminate\Support\Facades\Http; // 🌟 WAJIB ADA: Agar Http::post dikenal oleh Laravel
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\Log;
 
 class VillaPublicController extends Controller
 {
@@ -136,10 +138,13 @@ class VillaPublicController extends Controller
     {
         $reservation = VillaReservation::with(['villa', 'user'])->where('user_id', auth()->id())->findOrFail($id);
         
-        Config::$serverKey = env('MIDTRANS_SERVER_KEY');
-        Config::$isProduction = env('MIDTRANS_IS_PRODUCTION', false);
-        Config::$isSanitized = true;
-        Config::$is3ds = true;
+        $serverKey = env('MIDTRANS_SERVER_KEY');
+        $isProduction = env('MIDTRANS_IS_PRODUCTION', false);
+        
+        // Tentukan URL Endpoint Midtrans berdasarkan environment (Sandbox / Production)
+        $baseUrl = $isProduction 
+            ? 'https://app.midtrans.com/snap/v1/transactions' 
+            : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
         $params = [
             'transaction_details' => [
@@ -154,7 +159,20 @@ class VillaPublicController extends Controller
 
         $snapToken = '';
         try {
-            $snapToken = Snap::getSnapToken($params);
+            // Menggunakan HTTP Client Laravel (Guzzle) tanpa curl_init() sama sekali
+            $response = Http::withBasicAuth($serverKey, '')
+                ->withHeaders([
+                    'Content-Type' => 'application/json',
+                    'Accept' => 'application/json',
+                ])
+                ->post($baseUrl, $params);
+
+            if ($response->successful()) {
+                $snapToken = $response->json('token');
+            } else {
+                throw new \Exception($response->json('error_messages.0') ?? 'Gagal terhubung ke server Midtrans.');
+            }
+
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal memuat sistem pembayaran: ' . $e->getMessage());
         }
@@ -171,41 +189,50 @@ class VillaPublicController extends Controller
     public function profile()
     {
         $reservations = VillaReservation::with('villa')
-                            ->where('user_id', auth()->id())
-                            ->latest()
-                            ->get();
+                        ->where('user_id', auth()->id())
+                        ->latest()
+                        ->get();
 
         return view('user.profile', compact('reservations'));
     }
 
     public function handleWebhook(Request $request)
     {
-        \Midtrans\Config::$serverKey = env('MIDTRANS_SERVER_KEY');
-        \Midtrans\Config::$isProduction = env('MIDTRANS_IS_PRODUCTION', false);
+        // 1. Tangkap semua data JSON dari Midtrans
+        $transaction = $request->input('transaction_status');
+        $orderId = $request->input('order_id');
+        $fraud = $request->input('fraud_status');
 
-        try {
-            $notif = new \Midtrans\Notification();
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 400);
+        // Catat log untuk debugging di storage/logs/laravel.log
+        Log::info('Midtrans Webhook Received:', $request->all());
+
+        if (!$orderId) {
+            return response()->json(['message' => 'Invalid notification payload'], 400);
         }
 
-        $transaction = $notif->transaction_status;
-        $orderId = $notif->order_id; 
-        $fraud = $notif->fraud_status;
-
+        // 2. CARI BERDASARKAN ID PRIMARY KEY DARI FORMAT ORDER_ID (VILLA-RES-{id}-{timestamp})
+        // Sesuai dengan format pemanggilan di paymentPage: 'VILLA-RES-' . $reservation->id . '-' . time()
+        $reservation = null;
         $parts = explode('-', $orderId);
+        
+        // Mengambil elemen ke-2 dari string pecahan (yang merupakan ID reservasi)
         $reservationId = $parts[2] ?? null;
 
-        if (!$reservationId) {
-            return response()->json(['message' => 'Invalid Order ID format'], 400);
+        if ($reservationId) {
+            $reservation = VillaReservation::find($reservationId);
         }
 
-        $reservation = VillaReservation::find($reservationId);
+        // Fallback cadangan jika format order_id berbeda
+        if (!$reservation) {
+            $reservation = VillaReservation::where('booking_code', $orderId)->first();
+        }
 
         if (!$reservation) {
+            Log::warning('Midtrans Webhook Error: Reservation not found for Order ID: ' . $orderId);
             return response()->json(['message' => 'Reservation not found'], 404);
         }
 
+        // 3. Update status berdasarkan respons Midtrans
         if ($transaction == 'capture') {
             if ($fraud == 'challenge') {
                 $reservation->update(['status' => 'pending']);
@@ -220,6 +247,6 @@ class VillaPublicController extends Controller
             $reservation->update(['status' => 'cancelled']);
         }
 
-        return response()->json(['message' => 'Webhook processed successfully']);
+        return response()->json(['status' => 'success', 'message' => 'Webhook processed successfully']);
     }
 }
