@@ -107,6 +107,12 @@
         .rendering-pdf .lap-table thead th { background: #4a1f10 !important; color: #f7ecd9 !important; }
         .rendering-pdf .lap-table tfoot tr.total td { background: #4a1f10 !important; color: #f7ecd9 !important; }
 
+        /* PENTING: matikan animasi masuk (hero-in mulai dari opacity 0) saat dirender ke PDF.
+           html2pdf meng-clone elemen, dan animasi di clone mulai ulang dari opacity 0 sehingga hasil PDF kosong. */
+        .rendering-pdf, .rendering-pdf * { animation: none !important; transition: none !important; }
+        .rendering-pdf.hero-in, .rendering-pdf .hero-in { opacity: 1 !important; transform: none !important; }
+        .rendering-pdf { overflow: visible !important; }
+
         /* ========== ORNAMEN ========== */
         .pola-kawung {
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23f7ecd9' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M24 4l20 20-20 20L4 24z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23f7ecd9' fill-opacity='.2'/%3E%3C/svg%3E");
@@ -188,9 +194,10 @@
                   return;
               }
 
-              // Saat unduh semua laporan, tampilkan semua bulan terlebih dahulu
-              const prevMonth = this.month;
-              if (elementId === 'laporan-semua-container') this.month = 'all';
+
+              // Scroll ke atas dulu agar html2canvas tidak salah posisi (penyebab PDF kosong), lalu kembalikan setelah selesai
+              const prevScroll = window.scrollY;
+              window.scrollTo(0, 0);
 
               // Tambahkan class mode rendering PDF
               element.classList.add('rendering-pdf');
@@ -207,22 +214,20 @@
                       scrollY: 0
                   },
                   jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' },
-                  pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+                  pagebreak:    { mode: ['css', 'legacy'], avoid: ['tr', 'thead', 'tfoot'] }
               };
 
               setTimeout(() => {
                   html2pdf().set(opt).from(element).save().then(() => {
-                      element.classList.remove('rendering-pdf');
-                      this.month = prevMonth;
+                      element.classList.remove('rendering-pdf'); window.scrollTo(0, prevScroll);
                       this.isDownloading = false;
                   }).catch((err) => {
                       console.error('Download PDF Error:', err);
-                      element.classList.remove('rendering-pdf');
-                      this.month = prevMonth;
+                      element.classList.remove('rendering-pdf'); window.scrollTo(0, prevScroll);
                       this.isDownloading = false;
                       alert('Gagal mendownload PDF. Silakan coba kembali.');
                   });
-              }, 400);
+              }, 600);
           }
       }">
 
@@ -230,19 +235,37 @@
         use Illuminate\Support\Facades\DB;
         use Carbon\Carbon;
 
-        // Ambil data seluruh transaksi yang berstatus terkonfirmasi, check-in, selesai, dan dibatalkan
+        // Semua variasi penulisan status pembatalan yang mungkin tersimpan di database.
+        // Nilai-nilai ini akan diseragamkan menjadi 'cancelled' agar seluruh logika di view tetap konsisten.
+        // 'refunded' ikut dihitung karena halaman profil pelanggan memperlakukannya sebagai pembatalan
+        // (status bisa berubah jadi 'refunded' setelah admin menyelesaikan pengembalian dana).
+        $cancelAliases = ['cancelled', 'canceled', 'dibatalkan', 'batal', 'cancel', 'refunded', 'refund'];
+        $activeStatuses = ['confirmed', 'checked_in', 'completed'];
+
+        // Ambil data seluruh transaksi: terkonfirmasi, check-in, selesai, dan dibatalkan.
+        // leftJoin dipakai agar reservasi tidak hilang walau data tamu / villa sudah dihapus.
         $reservations = DB::table('villa_reservations')
-            ->join('users', 'villa_reservations.user_id', '=', 'users.id')
-            ->join('villas', 'villa_reservations.villa_id', '=', 'villas.id')
-            ->select('villa_reservations.*', 'users.name as guest_name', 'villas.name as villa_name')
-            ->whereIn('villa_reservations.status', ['confirmed', 'checked_in', 'completed', 'cancelled'])
+            ->leftJoin('users', 'villa_reservations.user_id', '=', 'users.id')
+            ->leftJoin('villas', 'villa_reservations.villa_id', '=', 'villas.id')
+            ->select(
+                'villa_reservations.*',
+                DB::raw("COALESCE(users.name, 'Tamu dihapus') as guest_name"),
+                DB::raw("COALESCE(villas.name, 'Villa dihapus') as villa_name")
+            )
+            ->whereIn(DB::raw('LOWER(TRIM(villa_reservations.status))'), array_merge($activeStatuses, $cancelAliases))
             ->orderBy('villa_reservations.created_at', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($r) use ($cancelAliases) {
+                $s = strtolower(trim($r->status));
+                // Seragamkan semua ejaan pembatalan menjadi 'cancelled'
+                $r->status = in_array($s, $cancelAliases, true) ? 'cancelled' : $s;
+                return $r;
+            });
 
         // Metrik keuangan akumulatif
-        $totalActiveRevenue = $reservations->whereIn('status', ['confirmed', 'checked_in', 'completed'])->sum('total_price');
+        $totalActiveRevenue = $reservations->whereIn('status', $activeStatuses)->sum('total_price');
         $totalRefunded = $reservations->where('status', 'cancelled')->sum('total_price');
-        $totalSuccessCount = $reservations->whereIn('status', ['confirmed', 'checked_in', 'completed'])->count();
+        $totalSuccessCount = $reservations->whereIn('status', $activeStatuses)->count();
         $totalCancelledCount = $reservations->where('status', 'cancelled')->count();
 
         // Kelompokkan data murni PER BULAN
@@ -258,8 +281,6 @@
         $monthly = $reservations
             ->groupBy(fn($i) => Carbon::parse($i->created_at)->format('Y-m'))
             ->sortKeys();
-
-        $activeStatuses = ['confirmed', 'checked_in', 'completed'];
 
         $topVillas = $reservations->whereIn('status', $activeStatuses)
             ->groupBy('villa_name')
@@ -344,44 +365,6 @@
 
         {{-- 💻 MAIN CONTENT --}}
         <main class="flex-1 flex flex-col gap-5 sm:gap-6 w-full z-20 py-1 min-w-0 pr-0 lg:pr-2">
-
-            {{-- 🌟 HEADER SECTION --}}
-            <div class="hero-in relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#4a1f10] text-[#f7ecd9] shadow-xl w-full">
-                <div class="pola-kawung absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full border border-dashed border-[#f7ecd9]/25 animate-spin-slow pointer-events-none" aria-hidden="true"></div>
-                <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full border border-[#c97b3d]/40 pointer-events-none" aria-hidden="true"></div>
-                <div class="absolute -bottom-24 -left-20 w-64 h-64 rounded-full pointer-events-none" style="background: rgba(201,123,61,.12);" aria-hidden="true"></div>
-                <svg class="animate-sway hidden md:block absolute right-10 bottom-4 w-12 h-24 text-[#f7ecd9]/15 pointer-events-none" aria-hidden="true"><use href="#ranting"/></svg>
-                <span class="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[#c97b3d] rounded-tl-xl" aria-hidden="true"></span>
-                <span class="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-[#c97b3d] rounded-tr-xl" aria-hidden="true"></span>
-                <div class="gold-line absolute top-0 inset-x-0" aria-hidden="true"></div>
-
-                <div class="relative px-6 sm:px-10 py-8 sm:py-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div class="flex flex-col gap-2.5 min-w-0">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rotate-45 bg-[#c97b3d] shrink-0"></span>
-                            <span class="bg-[#c97b3d] text-[#2a0f07] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-[0.2em]">Keuangan & Akuntansi</span>
-                            <span class="h-px w-12 bg-gradient-to-r from-[#c97b3d] to-transparent hidden sm:block"></span>
-                        </div>
-                        <h1 class="font-condensed font-black leading-[0.92] text-[#f7ecd9]" style="font-size: clamp(2rem, 5.5vw, 3.6rem);">
-                            Laporan Pendapatan
-                            <span class="block font-script font-medium text-[#e9a867] normal-case" style="font-size:.8em;">& Pembatalan</span>
-                        </h1>
-                        <p class="text-xs sm:text-sm font-medium text-[#f7ecd9]/75 max-w-2xl leading-relaxed">
-                            Rekapitulasi pendapatan sewa villa dan pencatatan pengembalian dana pembatalan (refund 100%) terpusat per bulan.
-                        </p>
-                    </div>
-
-                    {{-- Tombol Download Semua Laporan Sekaligus --}}
-                    <button @click="downloadReportPdf('laporan-semua-container', 'Laporan-Keuangan-Semua-Bulan-Kampoeng-Ulin')" 
-                            :disabled="isDownloading"
-                            class="btn-karamel w-full lg:w-auto px-6 py-3.5 min-h-[48px] rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shrink-0 cursor-pointer disabled:opacity-60">
-                        <svg class="w-4 h-4" :class="isDownloading ? 'animate-bounce' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span x-text="isDownloading ? 'Sedang Mengunduh...' : 'Download Semua Laporan (PDF)'"></span>
-                    </button>
-                </div>
-                <div class="tumpal-krem opacity-25" aria-hidden="true"></div>
-            </div>
 
             {{-- 📊 KARTU RINGKASAN (KPI) --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
@@ -535,34 +518,15 @@
             @endif
 
             {{-- 📑 CONTAINER UNTUK SEMUA BULAN --}}
-            <div id="laporan-semua-container" class="space-y-6">
-
-                {{-- KOP SURAT FORMAL (MUNCUL OTOMATIS SAAT DOWLOAD SEMUA LAPORAN PDF) --}}
-                <div class="pdf-header hidden border-b-2 border-stone-800 pb-4 mb-6">
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-4">
-                            <img src="{{ asset('images/logoKUC.jpg') }}" crossorigin="anonymous" alt="Logo Kampoeng Ulin" class="w-16 h-16 object-cover rounded-xl border border-stone-300">
-                            <div>
-                                <h1 class="text-xl font-extrabold text-stone-900 uppercase tracking-wide">KAMPOENG ULIN CIKIDANG</h1>
-                                <p class="text-xs text-stone-600 font-semibold">Resort Penginapan, Resto & Kawasan Wisata Alam Terpadu</p>
-                                <p class="text-[10px] text-stone-500">Kec. Cikidang, Kabupaten Sukabumi, Jawa Barat | Layanan Reservasi Resort</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-[10px] uppercase font-bold text-stone-400 block">DOKUMEN RESMI</span>
-                            <span class="text-sm font-black text-[#4a1f10]">LAPORAN KEUANGAN VILLA</span>
-                            <p class="text-[10px] text-stone-500">Tgl Cetak: {{ \Carbon\Carbon::now()->translatedFormat('d F Y, H:i') }}</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="space-y-6">
 
                 {{-- LOOPING PER BULAN (SATU TABEL PER BULAN PENUH) --}}
                 @forelse($groupedData as $monthYear => $itemsInMonth)
                     @php
-                        $monthlyNetRevenue = $itemsInMonth->whereIn('status', ['confirmed', 'checked_in', 'completed'])->sum('total_price');
+                        $monthlyNetRevenue = $itemsInMonth->whereIn('status', $activeStatuses)->sum('total_price');
                         $monthlyRefunded = $itemsInMonth->where('status', 'cancelled')->sum('total_price');
                         $monthIdTag = 'laporan-bulan-' . Str::slug($monthYear);
-                        $monthSuccess = $itemsInMonth->whereIn('status', ['confirmed', 'checked_in', 'completed'])->count();
+                        $monthSuccess = $itemsInMonth->whereIn('status', $activeStatuses)->count();
                         $monthCancelled = $itemsInMonth->where('status', 'cancelled')->count();
                     @endphp
 
@@ -673,11 +637,16 @@
                                         @foreach($itemsInMonth as $item)
                                             @php
                                                 $rawCode = $item->booking_code ?? $item->code ?? ('RES-' . str_pad($item->id, 5, '0', STR_PAD_LEFT));
-                                                $kodeBooking = str_starts_with(strtoupper($rawCode), 'KUC-') ? $rawCode : 'KUC-' . ltrim($rawCode, 'KUC-');
+                                                $kodeBooking = str_starts_with(strtoupper($rawCode), 'KUC-') ? $rawCode : 'KUC-' . $rawCode;
                                                 $isCancelled = ($item->status === 'cancelled');
-                                                $infoBatal = $isCancelled && !empty($item->pembatalan) 
-                                                    ? (is_array($item->pembatalan) ? $item->pembatalan : json_decode($item->pembatalan, true)) 
-                                                    : null;
+                                                $infoBatal = null;
+                                                if ($isCancelled && !empty($item->pembatalan)) {
+                                                    $infoBatal = is_array($item->pembatalan)
+                                                        ? $item->pembatalan
+                                                        : json_decode($item->pembatalan, true);
+                                                    // jika bukan JSON valid, abaikan agar tidak error
+                                                    if (!is_array($infoBatal)) $infoBatal = null;
+                                                }
                                             @endphp
                                         <tr class="{{ $isCancelled ? 'row-batal' : '' }}">
                                             <!-- No -->
@@ -715,8 +684,8 @@
                                                         </span>
                                                         @if($infoBatal)
                                                             <div class="text-[8px] text-stone-500 mt-0.5 text-center leading-tight">
-                                                                <span>{{ $infoBatal['bank'] ?? '-' }} {{ $infoBatal['no_rekening'] ?? '' }}</span><br>
-                                                                <span>a.n {{ $infoBatal['atas_nama'] ?? '-' }}</span>
+                                                                <span>{{ $infoBatal['bank'] ?? $infoBatal['refund_bank'] ?? '-' }} {{ $infoBatal['no_rekening'] ?? $infoBatal['refund_account_number'] ?? '' }}</span><br>
+                                                                <span>a.n {{ $infoBatal['atas_nama'] ?? $infoBatal['refund_account_name'] ?? '-' }}</span>
                                                             </div>
                                                         @endif
                                                     </div>
@@ -777,20 +746,6 @@
                         </div>
                     </div>
                 @endforelse
-
-                {{-- TANDA TANGAN & PENGESAHAN DOKUMEN --}}
-                <div class="pdf-header hidden pt-8 pb-4 mt-6 border-t border-stone-200">
-                    <div class="grid grid-cols-2 text-center text-xs text-stone-800">
-                        <div>
-                            <p class="font-medium text-stone-500 mb-16">Mengetahui,<br><strong class="text-stone-900">General Manager Kampoeng Ulin</strong></p>
-                            <p class="font-bold border-b border-stone-800 inline-block px-8 pb-1">( __________________________ )</p>
-                        </div>
-                        <div>
-                            <p class="font-medium text-stone-500 mb-16">Cikidang, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br><strong class="text-stone-900">Finance & Accounting Staff</strong></p>
-                            <p class="font-bold border-b border-stone-800 inline-block px-8 pb-1">( {{ auth()->user()->name ?? 'Administrator' }} )</p>
-                        </div>
-                    </div>
-                </div>
 
             </div>
 

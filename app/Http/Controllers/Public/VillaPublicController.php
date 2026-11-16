@@ -10,6 +10,7 @@ use App\Models\VillaReservation;
 use App\Models\Facility; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str; 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http; // 🌟 WAJIB ADA: Agar Http::post dikenal oleh Laravel
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -17,28 +18,42 @@ use Illuminate\Support\Facades\Log;
 
 class VillaPublicController extends Controller
 {
-    // Menampilkan daftar semua villa & fasilitas unggulan dengan pengecekan status penuh per tanggal
+    // Status reservasi yang dianggap SUDAH LUNAS / TERKONFIRMASI (tanggalnya terkunci)
+    private const STATUS_TERKUNCI = ['confirmed', 'lunas', 'paid', 'settlement', 'approved', 'checked_in'];
+
+    // Menampilkan daftar villa. Jika tanggal dicari, villa yang sudah lunas/confirmed
+    // pada rentang tanggal tersebut TIDAK ditampilkan.
     public function index(Request $request)
     {
         $facilities = Facility::latest()->get(); 
 
-        $checkIn = $request->input('check_in');
+        $checkIn  = $request->input('check_in');
         $checkOut = $request->input('check_out');
-        $villas = Villa::latest()->get();
+
+        $query = Villa::latest();
 
         if ($checkIn && $checkOut) {
-            foreach ($villas as $villa) {
-                $isBooked = VillaReservation::where('villa_id', $villa->id)
-                    ->whereIn('status', ['pending', 'confirmed'])
-                    ->where(function ($query) use ($checkIn, $checkOut) {
-                        $query->where('check_in', '<', $checkOut)
-                              ->where('check_out', '>', $checkIn);
-                    })
-                    ->exists();
+            try {
+                $in  = Carbon::parse($checkIn)->startOfDay();
+                $out = Carbon::parse($checkOut)->startOfDay();
+            } catch (\Exception $e) {
+                $in = $out = null;
+            }
 
-                $villa->is_booked_on_date = $isBooked;
+            if ($in && $out && $out->gt($in)) {
+                $query->whereNotExists(function ($sub) use ($in, $out) {
+                    $sub->select(DB::raw(1))
+                        ->from('villa_reservations')
+                        ->whereColumn('villa_reservations.villa_id', 'villas.id')
+                        ->whereIn(DB::raw('LOWER(villa_reservations.status)'), self::STATUS_TERKUNCI)
+                        // rentang bertabrakan (check-out = check-in tamu baru TIDAK dianggap bentrok)
+                        ->where('villa_reservations.check_in', '<', $out->toDateString())
+                        ->where('villa_reservations.check_out', '>', $in->toDateString());
+                });
             }
         }
+
+        $villas = $query->get();
 
         return view('public.villatamu', compact('villas', 'facilities', 'checkIn', 'checkOut')); 
     }
@@ -49,13 +64,18 @@ class VillaPublicController extends Controller
         $villa = Villa::with('reviews.user')->findOrFail($id);
 
         $reservations = VillaReservation::where('villa_id', $villa->id)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn(DB::raw('LOWER(status)'), self::STATUS_TERKUNCI)
             ->get();
 
         $bookedDates = [];
         foreach ($reservations as $reservation) {
-            $period = CarbonPeriod::create($reservation->check_in, $reservation->check_out);
-            foreach ($period as $date) {
+            // Malam terakhir = sehari sebelum check-out (hari check-out boleh dipakai tamu baru)
+            $start = Carbon::parse($reservation->check_in)->startOfDay();
+            $end   = Carbon::parse($reservation->check_out)->startOfDay()->subDay();
+            if ($end->lt($start)) {
+                continue;
+            }
+            foreach (CarbonPeriod::create($start, $end) as $date) {
                 $bookedDates[] = $date->format('Y-m-d');
             }
         }
@@ -79,8 +99,13 @@ class VillaPublicController extends Controller
         $checkIn = Carbon::parse($request->check_in);
         $checkOut = Carbon::parse($request->check_out);
 
+        // Saat menyimpan, 'pending' tetap diperhitungkan agar tidak terjadi double booking
+        // selagi tamu lain sedang menyelesaikan pembayaran.
         $isConflict = VillaReservation::where('villa_id', $villa->id)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->where(function ($q) {
+                $q->whereIn(DB::raw('LOWER(status)'), self::STATUS_TERKUNCI)
+                  ->orWhere('status', 'pending');
+            })
             ->where(function ($query) use ($checkIn, $checkOut) {
                 $query->where('check_in', '<', $checkOut)
                       ->where('check_out', '>', $checkIn);
@@ -195,6 +220,7 @@ class VillaPublicController extends Controller
 
         return view('user.profile', compact('reservations'));
     }
+
 
     public function handleWebhook(Request $request)
     {

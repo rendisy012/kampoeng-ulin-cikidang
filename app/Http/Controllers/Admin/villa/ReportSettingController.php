@@ -13,17 +13,17 @@ class ReportSettingController extends Controller
 
     // Menampilkan Halaman Laporan Pendapatan
     public function indexReports()
-    {
-        $totalPendapatan = VillaReservation::where('status', 'confirmed')->sum('total_price');
-        $totalReservasi = VillaReservation::where('status', 'confirmed')->count();
-        
-        $reservations = VillaReservation::with(['villa', 'user'])
-                        ->where('status', 'confirmed')
+{
+    $totalPendapatan = VillaReservation::where('status', 'confirmed')->sum('total_price');
+    $totalReservasi = VillaReservation::whereIn('status', ['confirmed', 'cancelled'])->count();
+    
+    $reservations = VillaReservation::with(['villa', 'user'])
+                        ->whereIn('status', ['confirmed', 'cancelled']) // <-- Menampilkan Confirmed & Cancelled
                         ->latest()
                         ->get();
 
-        return view('admin.villa.reports', compact('totalPendapatan', 'totalReservasi', 'reservations'));
-    }
+    return view('admin.villa.reports', compact('totalPendapatan', 'totalReservasi', 'reservations'));
+}
 
     // Menampilkan Halaman Pengaturan Akun
     public function indexSettings()

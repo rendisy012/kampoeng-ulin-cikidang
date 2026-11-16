@@ -364,7 +364,7 @@
         return {
             sidebarOpen: false,
             // Gunakan pengaman array/objek kosong agar tidak error jika data kosong
-            guestGroups: @json($guestServicesGrouped ?? [], JSON_HEX_TAG | JSON_HEX_AMP),
+            guestGroups: JSON.parse('{!! addslashes(json_encode($guestServicesGrouped ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) !!}'),
             activeUserId: null,
             activeUserName: '',
             activeUserMessages: [],

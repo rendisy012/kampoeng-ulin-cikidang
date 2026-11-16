@@ -133,6 +133,12 @@
           onFile(e) {
               const file = e.target.files && e.target.files[0];
               if (!file) { this.preview = null; this.fileName = ''; return; }
+              const tipeBoleh = ['image/jpeg', 'image/png'];
+              if (!tipeBoleh.includes(file.type)) {
+                  alert('Hanya file gambar (JPG, JPEG, PNG) yang diperbolehkan. Video tidak didukung.');
+                  this.clearFile();
+                  return;
+              }
               this.fileName = file.name;
               this.preview = URL.createObjectURL(file);
           }
@@ -313,7 +319,7 @@
     </button>
 </div>
 
-{{-- ==================== MODAL TAMBAH / EDIT FASILITAS (HANYA JPG & PNG) ==================== --}}
+{{-- ==================== MODAL TAMBAH / EDIT FASILITAS (HANYA GAMBAR JPG & PNG) ==================== --}}
 <div x-show="modal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" @keydown.escape.window="modal = false">
 
     <div class="absolute inset-0 bg-[#2a0e05]/75 backdrop-blur-sm" @click="modal = false"
@@ -408,9 +414,9 @@
                             </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-xs font-extrabold text-[#4a1f10] truncate" x-text="fileName || (mode === 'edit' ? 'Klik untuk mengganti foto' : 'Klik untuk memilih foto')"></span>
-                                <span class="block text-[11px] font-bold text-[#8b2611] mt-0.5">Format: .jpg, .jpeg, .png</span>
+                                <span class="block text-[11px] font-bold text-[#8b2611] mt-0.5">Hanya gambar: .jpg, .jpeg, .png (video tidak didukung)</span>
                             </span>
-                            <input type="file" name="image" x-ref="file" accept=".jpg, .jpeg, .png" :required="mode !== 'edit'" @change="onFile($event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <input type="file" name="image" x-ref="file" accept="image/jpeg,image/png" :required="mode !== 'edit'" @change="onFile($event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                         </label>
                     </section>
                 </div>

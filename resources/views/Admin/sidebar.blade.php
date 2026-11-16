@@ -38,8 +38,6 @@
             ['Pengaturan Resto', 'admin.resto.settings.index', 'admin.resto.settings.*', 'sliders', 0],
         ]],
         ['CMS Web', [
-            ['Tentang Kami', 'admin.web.tentang.edit', 'admin.web.tentang.*', 'info', 0],
-            ['Tiket & Jam', 'admin.web.tiket.edit', 'admin.web.tiket.*', 'ticket', 0],
             ['Fasilitas Umum', 'admin.web.fasilitas.index', 'admin.web.fasilitas.*', 'build', 0],
             ['Paket Aktivitas', 'admin.web.paket.index', 'admin.web.paket.*', 'bolt', 0],
             ['Berita & Cerita', 'admin.web.berita.index', 'admin.web.berita.*', 'news', 0],

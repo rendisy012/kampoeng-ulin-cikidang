@@ -16,7 +16,7 @@
 
     <style>
         :root {
-            --coklat-tua: #4a1f10;
+            --coklat-tua: #130602;
             --coklat: #6b2a14;
             --krem: #f7ecd9;
             --krem-muda: #fbf4e6;
@@ -143,25 +143,36 @@
     x-data="{ sidebarOpen: false, activeModal: null }">
 
     @php
-        // Memasukkan status confirmed, checked_in, completed, cancelled, serta mendeteksi expired
-        $successfulReservations = collect($reservations ?? [])->filter(function($res) {
-            return in_array($res->status, ['confirmed', 'checked_in', 'completed', 'cancelled', 'expired']);
+        // Status yang dianggap "sudah bayar tapi belum check-in" (disamakan dengan halaman profil pelanggan)
+        $statusBelumCheckin = ['confirmed', 'paid', 'success', 'settlement', 'approved'];
+
+        // Memasukkan semua status yang relevan: belum check-in, checked_in, completed, cancelled, serta expired
+        $successfulReservations = collect($reservations ?? [])->filter(function($res) use ($statusBelumCheckin) {
+            $s = strtolower($res->status);
+            return in_array($s, array_merge($statusBelumCheckin, ['checked_in', 'completed', 'cancelled', 'expired']));
         });
 
+        $hariIni = \Carbon\Carbon::now()->startOfDay();
+
         // Data turunan per baris (dipakai tampilan tabel desktop & kartu mobile)
-        $rows = $successfulReservations->map(function($res) {
+        $rows = $successfulReservations->map(function($res) use ($statusBelumCheckin, $hariIni) {
             $rawCode = $res->booking_code ?? $res->code ?? ('RES-' . str_pad($res->id, 5, '0', STR_PAD_LEFT));
             $kodeBooking = str_starts_with(strtoupper($rawCode), 'KUC-') ? $rawCode : 'KUC-' . ltrim($rawCode, 'KUC-');
 
+            // Normalisasi status: semua status "sudah bayar, belum check-in" dianggap 'confirmed'
+            $statusAsli = strtolower($res->status);
+            $statusNorm = in_array($statusAsli, $statusBelumCheckin) ? 'confirmed' : $statusAsli;
+
+            // KADALUARSA: tamu belum check-in dan tanggal check-in sudah terlewat
+            // (hari check-in itu sendiri belum kadaluarsa, mulai besoknya baru kadaluarsa)
             $isExpired = false;
-            if (in_array($res->status, ['confirmed', 'pending']) && \Carbon\Carbon::parse($res->check_in)->isPast()) {
+            if ($statusNorm === 'expired') {
                 $isExpired = true;
-            }
-            if ($res->status == 'expired') {
+            } elseif ($statusNorm === 'confirmed' && \Carbon\Carbon::parse($res->check_in)->startOfDay()->lt($hariIni)) {
                 $isExpired = true;
             }
 
-            if ($res->status == 'cancelled') {
+            if ($statusNorm == 'cancelled') {
                 $pay = ['REFUND DANA', 'bg-rose-50 text-rose-700 border-rose-200'];
             } elseif ($isExpired) {
                 $pay = ['KADALUARSA', 'bg-stone-200 text-stone-600 border-stone-300'];
@@ -171,19 +182,19 @@
 
             if ($isExpired) {
                 $guest = ['EXPIRED / KADALUARSA', 'bg-stone-200 text-stone-700 border-stone-300'];
-            } elseif ($res->status == 'confirmed') {
+            } elseif ($statusNorm == 'confirmed') {
                 $guest = ['TERKONFIRMASI', 'bg-[#f7ecd9] text-[#8b2611] border-[#c97b3d]/60'];
-            } elseif ($res->status == 'checked_in') {
+            } elseif ($statusNorm == 'checked_in') {
                 $guest = ['SEDANG MENGINAP', 'bg-emerald-100 text-emerald-800 border-emerald-300'];
-            } elseif ($res->status == 'completed') {
+            } elseif ($statusNorm == 'completed') {
                 $guest = ['SELESAI', 'bg-stone-100 text-stone-700 border-stone-200'];
-            } elseif ($res->status == 'cancelled') {
+            } elseif ($statusNorm == 'cancelled') {
                 $guest = ['DIBATALKAN', 'bg-rose-100 text-rose-800 border-rose-300'];
             } else {
                 $guest = ['MENUNGGU', 'bg-amber-100 text-amber-800 border-amber-200'];
             }
 
-            $key = $isExpired ? 'expired' : $res->status;
+            $key = $isExpired ? 'expired' : $statusNorm;
             $accent = [
                 'confirmed' => '#c97b3d', 'checked_in' => '#059669', 'completed' => '#a8a29e',
                 'cancelled' => '#e11d48', 'expired' => '#78716c',
@@ -308,7 +319,7 @@
                             <span class="block font-script font-medium text-[#e9a867] normal-case" style="font-size:.8em;">Reservasi Villa</span>
                         </h1>
                         <p class="text-xs sm:text-sm font-medium text-[#f7ecd9]/75 max-w-2xl leading-relaxed">
-                            Daftar seluruh transaksi pemesanan villa tamu yang telah terverifikasi, aktif, kadaluarsa, maupun pengajuan pembatalan
+                            Daftar seluruh transaksi pemesanan villa tamu yang telah terverifikasi, aktif, kadaluarsa (tidak check-in sampai tanggal check-in terlewat), maupun pengajuan pembatalan
                         </p>
                     </div>
 
@@ -334,15 +345,16 @@
             @endif
 
             {{-- 📊 KARTU STATISTIK --}}
-            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
                 @foreach ([
                     ['Total Reservasi', $stats['total'], 'confirmation_number', 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z', '#4a1f10', true],
                     ['Terkonfirmasi', $stats['confirmed'], '', 'M5 13l4 4L19 7', '#c97b3d', false],
                     ['Sedang Menginap', $stats['checked_in'], '', 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', '#059669', false],
                     ['Selesai', $stats['completed'], '', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', '#78716c', false],
                     ['Dibatalkan', $stats['cancelled'], '', 'M6 18L18 6M6 6l12 12', '#e11d48', false],
+                    ['Kadaluarsa', $stats['expired'], '', 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', '#57534e', false],
                 ] as $i => [$label, $num, $unused, $path, $color, $dark])
-                    <div class="stat-card hero-in relative overflow-hidden rounded-[1.5rem] p-4 sm:p-5 {{ $dark ? 'bg-[#4a1f10] text-[#f7ecd9] border border-[#c97b3d]/60' : 'card-clean' }} {{ $i === 0 ? 'col-span-2 sm:col-span-1' : '' }}" style="animation-delay: {{ .1 + $i * .08 }}s;">
+                    <div class="stat-card hero-in relative overflow-hidden rounded-[1.5rem] p-4 sm:p-5 {{ $dark ? 'bg-[#4a1f10] text-[#f7ecd9] border border-[#c97b3d]/60' : 'card-clean' }} {{ $i === 0 ? 'col-span-2 sm:col-span-1' : '' }}" style="animation-delay: {{ number_format(0.1 + $i * 0.08, 2, '.', '') }}s;">
                         <div class="{{ $dark ? 'pola-kawung' : 'pola-kawung-gelap' }} absolute inset-0 pointer-events-none" aria-hidden="true"></div>
                         <span class="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rotate-45 bg-[#c97b3d]" aria-hidden="true"></span>
                         <div class="relative flex items-center justify-between gap-3">
@@ -351,8 +363,8 @@
                                 <span class="block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider mt-1.5 {{ $dark ? 'text-[#f7ecd9]/75' : 'text-[#8a5a44]' }}">{{ $label }}</span>
                             </div>
                             <span class="relative w-12 h-12 shrink-0 flex items-center justify-center">
-                                <span class="absolute inset-0 rounded-full border border-dashed animate-spin-slow" style="border-color: {{ $dark ? '#c97b3d' : $color }};"></span>
-                                <span class="w-9 h-9 rounded-full flex items-center justify-center text-white" style="background-color: {{ $dark ? '#c97b3d' : $color }};">
+                                <span class="absolute inset-0 rounded-full border border-dashed animate-spin-slow" style="border-color: {{ $color }};"></span>
+                                <span class="w-9 h-9 rounded-full flex items-center justify-center text-white" style="background-color: {{ $color }};">
                                     <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $path }}"/></svg>
                                 </span>
                             </span>
@@ -473,7 +485,7 @@
                                     <td class="py-4 px-4 align-middle text-center">
                                         <div class="flex flex-col items-center gap-1">
                                             <span class="{{ $r['guestClass'] }} text-[10px] font-black px-3 py-1 rounded-full whitespace-nowrap border">{{ $r['guestLabel'] }}</span>
-                                            @if($res->status == 'cancelled' && !$r['isExpired'] && !empty($res->pembatalan))
+                                            @if($r['key'] == 'cancelled' && !empty($res->pembatalan))
                                                 <button type="button" 
                                                         @click="activeModal = 'refundModal-{{ $res->id }}'" 
                                                         class="text-[10px] text-[#8b2611] hover:text-[#6d1c0b] font-bold underline cursor-pointer">
@@ -559,7 +571,7 @@
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2 pt-1">
-                                    @if($res->status == 'cancelled' && !$r['isExpired'] && !empty($res->pembatalan))
+                                    @if($r['key'] == 'cancelled' && !empty($res->pembatalan))
                                         <button type="button" @click="activeModal = 'refundModal-{{ $res->id }}'" class="text-[11px] text-[#8b2611] font-bold underline cursor-pointer min-h-[36px]">Cek Data Refund</button>
                                     @else
                                         <span></span>
@@ -603,7 +615,7 @@
 
     <!-- MODAL DETAIL REFUND UNTUK SETIAP RESERVASI YANG DIBATALKAN -->
     @foreach($successfulReservations as $res)
-        @if($res->status == 'cancelled' && !empty($res->pembatalan))
+        @if(strtolower($res->status) == 'cancelled' && !empty($res->pembatalan))
             @php
                 $infoBatal = is_array($res->pembatalan) ? $res->pembatalan : json_decode($res->pembatalan, true);
                 $totalHargaRefund = $res->total_harga ?? $res->total_price ?? 0;

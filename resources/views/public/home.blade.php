@@ -272,8 +272,6 @@
                             <a href="{{ route('home') }}" class="text-sm font-semibold text-white">Beranda</a>
                             <a href="{{ route('villas.index') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Villa</a>
                             <a href="{{ route('restoran.profile') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Restoran</a>
-                            <a href="{{ safe_route('paket.index') }}" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Aktivitas</a>
-                            <a href="#berita" class="text-sm font-medium text-[#f7ecd9]/80 hover:text-white transition-colors">Tentang</a>
                         </div>
 
                         <div class="flex items-center gap-2 sm:gap-3">
@@ -311,8 +309,6 @@
                                     ['Beranda', route('home'), 'home'],
                                     ['Destinasi', route('villas.index'), 'villa'],
                                     ['Restoran', route('restoran.profile'), 'restaurant'],
-                                    ['Aktivitas', safe_route('paket.index'), 'hiking'],
-                                    ['Tentang', '#berita', 'info'],
                                 ] as [$label, $url, $icon])
                                     <a href="{{ $url }}" @click="mobileMenuOpen = false" class="flex items-center gap-3 py-2.5 px-3 text-sm font-semibold hover:bg-[#4a1f10] hover:text-[#f7ecd9] rounded-2xl transition-colors">
                                         <span class="material-symbols-outlined text-[20px] text-[#c97b3d]">{{ $icon }}</span>
@@ -1215,14 +1211,6 @@
                                         <p class="text-xs sm:text-sm text-[#f7ecd9]/90 leading-relaxed">{{ $item->deskripsi }}</p>
                                     </div>
                                     @endif
-
-                                    <a href="{{ safe_route('paket.index') }}"
-                                       class="pointer-events-auto inline-flex items-center gap-2 text-xs font-bold text-[#2a0f07] bg-[#f7ecd9] hover:bg-[#c97b3d] hover:text-[#f7ecd9] pl-4 pr-1.5 py-1.5 rounded-full transition-colors shadow-lg">
-                                        <span>Lihat Detail Paket</span>
-                                        <span class="w-7 h-7 rounded-full bg-[#4a1f10] text-[#f7ecd9] flex items-center justify-center">
-                                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                                        </span>
-                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -1420,7 +1408,7 @@
                             $h .= '<source src="' . $videoSrc . '" type="' . $videoType . '">';
                             $h .= '</video>';
                         } else {
-                            $h .= '<img alt="' . $itemTitle . '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" onerror="this.onerror=null;this.src=\'' . $safeFallback . '\'" src="' . $poster . '"/>';
+                            $h .= '<img alt="' . $itemTitle . '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" loading="lazy" data-fallback="' . $safeFallback . '" src="' . $poster . '"/>';
                         }
 
                         $h .= '<a aria-label="' . $itemTitle . '" class="absolute inset-0 z-10" href="' . $safeUrl . '"></a>';

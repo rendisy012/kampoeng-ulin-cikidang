@@ -8,12 +8,7 @@
         ->map(fn($n) => \Illuminate\Support\Str::lower($n))
         ->values();
 
-    $jmlFoto = 0;
-    $jmlVideo = 0;
-    foreach ($daftar as $f) {
-        $e = strtolower(pathinfo($f->gambar ?? '', PATHINFO_EXTENSION));
-        in_array($e, ['mp4', 'webm', 'mov']) ? $jmlVideo++ : $jmlFoto++;
-    }
+    $jmlFoto = $daftar->count();
 @endphp
 <!DOCTYPE html>
 <html class="scroll-smooth" lang="id">
@@ -221,7 +216,7 @@
                 </div>
                 <h1 class="font-condensed font-black leading-[0.92]" style="font-size: clamp(1.9rem, 5.5vw, 3.2rem);">Kelola Fasilitas</h1>
                 <p class="font-script text-[#e8a35f] text-lg sm:text-2xl mt-1">sudut-sudut menarik Kampoeng Ulin</p>
-                <p class="text-xs sm:text-sm text-[#f7ecd9]/75 mt-2 max-w-xl font-medium leading-relaxed">Kelola fasilitas utama dan pendukung lengkap dengan foto atau video yang tampil di website.</p>
+                <p class="text-xs sm:text-sm text-[#f7ecd9]/75 mt-2 max-w-xl font-medium leading-relaxed">Kelola fasilitas utama dan pendukung lengkap dengan foto yang tampil di website.</p>
             </div>
 
             <div class="flex items-stretch gap-2.5 shrink-0">
@@ -232,10 +227,6 @@
                 <div class="min-w-[5.5rem] px-4 py-3 rounded-2xl bg-white/10 border border-[#e8a35f]/30 backdrop-blur-sm text-center">
                     <p class="font-condensed font-black text-3xl leading-none text-[#e8a35f]">{{ $jmlFoto }}</p>
                     <p class="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#f7ecd9]/70 mt-1">Foto</p>
-                </div>
-                <div class="min-w-[5.5rem] px-4 py-3 rounded-2xl bg-white/10 border border-[#e8a35f]/30 backdrop-blur-sm text-center">
-                    <p class="font-condensed font-black text-3xl leading-none text-[#e8a35f]">{{ $jmlVideo }}</p>
-                    <p class="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#f7ecd9]/70 mt-1">Video</p>
                 </div>
             </div>
         </div>
@@ -278,8 +269,6 @@
         @forelse($daftar as $item)
         @php
             $src = asset('storage/' . $item->gambar);
-            $eks = strtolower(pathinfo($item->gambar ?? '', PATHINFO_EXTENSION));
-            $isVideo = in_array($eks, ['mp4', 'webm', 'mov']);
         @endphp
         <article class="group relative p-1.5 rounded-[2rem] bg-[#fffaf0] border border-[#c97b3d]/40 shadow-lg hover:-translate-y-1 hover:border-[#c97b3d] transition duration-300 animate-rise"
                 :style="{ animationDelay: '{{ ($loop->index % 6) * 70 }}ms' }"
@@ -290,37 +279,19 @@
             <span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rotate-45 bg-[#4a1f10] z-20" aria-hidden="true"></span>
 
             <div class="rounded-[1.6rem] overflow-hidden bg-[#fffdf8] flex flex-col h-full">
-                {{-- Media (foto / video). Klik untuk melihat ukuran penuh --}}
+                {{-- Foto. Klik untuk melihat ukuran penuh --}}
                 <button type="button"
                         class="relative block w-full h-48 sm:h-52 bg-[#3a1509] overflow-hidden cursor-zoom-in text-left"
                         data-src="{{ $src }}"
-                        data-kind="{{ $isVideo ? 'video' : 'foto' }}"
                         data-nama="{{ $item->nama_fasilitas }}"
-                        @click="openViewer($el.dataset.src, $el.dataset.kind, $el.dataset.nama)"
-                        @mouseenter="hoverPlay($el)" @mouseleave="hoverStop($el)"
-                        aria-label="Lihat {{ $isVideo ? 'video' : 'foto' }} {{ $item->nama_fasilitas }}">
-                    @if($isVideo)
-                        <video src="{{ $src }}#t=0.5" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" muted loop playsinline preload="metadata"></video>
-                    @else
-                        <img src="{{ $src }}" alt="{{ $item->nama_fasilitas }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
-                    @endif
+                        @click="openViewer($el.dataset.src, $el.dataset.nama)"
+                        aria-label="Lihat foto {{ $item->nama_fasilitas }}">
+                    <img src="{{ $src }}" alt="{{ $item->nama_fasilitas }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                     <span class="absolute inset-0 bg-gradient-to-t from-[#3a1509]/80 via-transparent to-transparent pointer-events-none"></span>
 
-                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow flex items-center gap-1.5 {{ $isVideo ? 'bg-[#8b2611] text-white' : 'bg-[#f7ecd9] text-[#4a1f10]' }}">
-                        @if($isVideo)
-                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Video
-                        @else
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Foto
-                        @endif
+                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow flex items-center gap-1.5 bg-[#f7ecd9] text-[#4a1f10]">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Foto
                     </span>
-
-                    @if($isVideo)
-                    <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <span class="w-14 h-14 rounded-full bg-white/85 text-[#4a1f10] flex items-center justify-center shadow-xl group-hover:scale-110 group-hover:opacity-0 transition duration-300">
-                            <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        </span>
-                    </span>
-                    @endif
 
                     <span class="absolute bottom-3 right-3 bg-black/45 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition duration-300">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
@@ -356,7 +327,7 @@
             <div class="pola-kawung-gelap absolute inset-0 pointer-events-none"></div>
             <svg class="animate-sway relative mx-auto w-12 h-24 text-[#c97b3d]/60" aria-hidden="true"><use href="#ranting"/></svg>
             <p class="relative font-condensed font-black text-2xl text-[#4a1f10] mt-2">Belum ada data fasilitas</p>
-            <p class="relative text-xs font-semibold text-[#8a5a44] mt-1">Mulai tambahkan fasilitas pertama lengkap dengan foto atau video.</p>
+            <p class="relative text-xs font-semibold text-[#8a5a44] mt-1">Mulai tambahkan fasilitas pertama lengkap dengan foto.</p>
             <button type="button" @click="openAdd()" class="btn-karamel relative mt-5 px-6 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer">Tambah Fasilitas</button>
         </div>
         @endforelse
@@ -384,7 +355,7 @@
     </button>
 </div>
 
-{{-- ==================== PEMUTAR / PERBESAR MEDIA ==================== --}}
+{{-- ==================== PERBESAR FOTO ==================== --}}
 <div x-show="viewer.open" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-8"
      @keydown.escape.window="closeViewer()"
      x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
@@ -400,11 +371,8 @@
             <button type="button" @click="closeViewer()" class="w-10 h-10 shrink-0 rounded-full border border-[#f7ecd9]/40 hover:bg-white/15 flex items-center justify-center font-bold transition cursor-pointer" aria-label="Tutup">✕</button>
         </div>
         <div class="relative w-full rounded-[1.4rem] overflow-hidden border border-[#c97b3d]/50 bg-black shadow-2xl flex items-center justify-center" style="max-height: 80vh;">
-            <template x-if="viewer.open && viewer.kind === 'foto'">
+            <template x-if="viewer.open">
                 <img :src="viewer.src" :alt="viewer.title" class="max-w-full object-contain" style="max-height: 80vh;">
-            </template>
-            <template x-if="viewer.open && viewer.kind === 'video'">
-                <video :src="viewer.src" controls autoplay playsinline class="max-w-full" style="max-height: 80vh;"></video>
             </template>
         </div>
     </div>
@@ -484,20 +452,20 @@
                         <p class="text-[11px] font-semibold text-[#8a5a44]"><span x-text="form.deskripsi.length"></span> karakter</p>
                     </section>
 
-                    {{-- 03 FOTO / VIDEO --}}
+                    {{-- 03 FOTO --}}
                     <section class="relative space-y-4">
                         <div class="flex items-center gap-3">
                             <span class="w-9 h-9 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center font-condensed font-black text-base shrink-0">03</span>
                             <div class="min-w-0">
-                                <h4 class="font-condensed font-black text-xl sm:text-2xl text-[#4a1f10] leading-none">Foto atau Video</h4>
-                                <p class="text-[11px] text-[#8a5a44] font-medium mt-0.5">Wajib diisi. Pilih satu foto atau satu video fasilitas</p>
+                                <h4 class="font-condensed font-black text-xl sm:text-2xl text-[#4a1f10] leading-none">Foto Fasilitas</h4>
+                                <p class="text-[11px] text-[#8a5a44] font-medium mt-0.5">Wajib diisi. Pilih satu foto fasilitas (JPG atau PNG)</p>
                             </div>
                             <span class="flex-1 h-px bg-gradient-to-r from-[#c97b3d]/50 to-transparent"></span>
                         </div>
 
                         {{-- Input asli yang dikirim ke server --}}
                         <input type="file" name="gambar" x-ref="file" required
-                               accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                               accept="image/jpeg,image/png"
                                @change="onFile($event)" class="sr-only" tabindex="-1">
 
                         {{-- Belum ada file --}}
@@ -510,23 +478,16 @@
                             <span class="w-14 h-14 rounded-full bg-[#4a1f10] text-[#e8a35f] flex items-center justify-center shadow-lg">
                                 <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                             </span>
-                            <span class="text-sm font-extrabold text-[#4a1f10]">Tarik file ke sini atau klik untuk memilih</span>
-                            <span class="text-[11px] font-bold text-[#8b2611]">Hanya FOTO dan VIDEO · JPG, PNG, WEBP, GIF, MP4, WEBM, MOV</span>
-                            <span class="text-[11px] font-medium text-[#8a5a44]">Dokumen (PDF, Word, Excel, ZIP, dll) tidak diperbolehkan</span>
+                            <span class="text-sm font-extrabold text-[#4a1f10]">Tarik foto ke sini atau klik untuk memilih</span>
+                            <span class="text-[11px] font-bold text-[#8b2611]">Hanya GAMBAR · JPG, JPEG, PNG</span>
+                            <span class="text-[11px] font-medium text-[#8a5a44]">Video dan dokumen (PDF, Word, Excel, ZIP, dll) tidak diperbolehkan</span>
                         </div>
 
                         {{-- File sudah dipilih --}}
                         <div x-show="fileUrl" x-cloak class="pop-in relative rounded-2xl overflow-hidden border border-[#c97b3d]/40 bg-[#3a1509]">
                             <div class="relative aspect-video flex items-center justify-center">
-                                <template x-if="fileKind === 'foto'">
-                                    <img :src="fileUrl" alt="Pratinjau" class="w-full h-full object-cover">
-                                </template>
-                                <template x-if="fileKind === 'video'">
-                                    <video :src="fileUrl" controls playsinline preload="metadata" class="w-full h-full object-contain bg-black"></video>
-                                </template>
-                                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow pointer-events-none"
-                                      :class="fileKind === 'video' ? 'bg-[#8b2611] text-white' : 'bg-[#f7ecd9] text-[#4a1f10]'"
-                                      x-text="fileKind"></span>
+                                <img :src="fileUrl" alt="Pratinjau" class="w-full h-full object-cover">
+                                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow pointer-events-none bg-[#f7ecd9] text-[#4a1f10]">Foto</span>
                             </div>
                             <div class="flex items-center justify-between gap-3 px-4 py-3 bg-[#4a1f10] text-[#f7ecd9]">
                                 <div class="min-w-0">
@@ -563,20 +524,11 @@
                         <div class="rounded-[1.3rem] overflow-hidden bg-[#fffdf8] text-[#4a1f10]">
                             <div class="relative h-36 bg-[#3a1509] flex items-center justify-center text-[#c97b3d]/60">
                                 <svg x-show="!fileUrl" class="w-10 h-20" aria-hidden="true"><use href="#ranting"/></svg>
-                                <template x-if="fileUrl && fileKind === 'foto'">
+                                <template x-if="fileUrl">
                                     <img :src="fileUrl" class="absolute inset-0 w-full h-full object-cover" alt="Pratinjau">
                                 </template>
-                                <template x-if="fileUrl && fileKind === 'video'">
-                                    <video :src="fileUrl + '#t=0.5'" class="absolute inset-0 w-full h-full object-cover" muted preload="metadata" playsinline></video>
-                                </template>
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#3a1509]/75 via-transparent to-transparent"></div>
-                                <span x-show="fileUrl" x-cloak class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider"
-                                      :class="fileKind === 'video' ? 'bg-[#8b2611] text-white' : 'bg-[#f7ecd9] text-[#4a1f10]'" x-text="fileKind"></span>
-                                <span x-show="fileKind === 'video'" x-cloak class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                    <span class="w-10 h-10 rounded-full bg-white/85 text-[#4a1f10] flex items-center justify-center shadow-lg">
-                                        <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                    </span>
-                                </span>
+                                <span x-show="fileUrl" x-cloak class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-[#f7ecd9] text-[#4a1f10]">Foto</span>
                             </div>
                             <div class="p-4 space-y-1.5">
                                 <p class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#8a5a44] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d]"></span>Fasilitas baru</p>
@@ -587,9 +539,9 @@
                     </div>
 
                     <ul class="relative space-y-2.5 text-[11px] text-[#f7ecd9]/75 font-medium leading-relaxed">
-                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Media utama bisa berupa satu foto atau satu video.</li>
-                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Format foto: JPG, PNG, WEBP, GIF. Format video: MP4, WEBM, MOV.</li>
-                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Format lain (dokumen, ZIP, SVG, dll) otomatis ditolak.</li>
+                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Media utama berupa satu foto fasilitas.</li>
+                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Format yang diterima hanya JPG, JPEG, dan PNG.</li>
+                        <li class="flex gap-2"><span class="w-1.5 h-1.5 rotate-45 bg-[#c97b3d] mt-1.5 shrink-0"></span>Video, dokumen, ZIP, SVG, dan format lain otomatis ditolak.</li>
                     </ul>
                 </aside>
             </div>
@@ -610,19 +562,12 @@
     // Daftar nama fasilitas (huruf kecil) dikirim dari Blade lewat atribut x-data di <body>,
     // jadi di dalam <script> ini murni JavaScript tanpa sintaks Blade.
     function fasilitasApp(names = []) {
-        // Hanya foto dan video. Dokumen apa pun (PDF, Word, Excel, ZIP, SVG, dll) ditolak.
-        const FOTO = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-        const VIDEO = ['video/mp4', 'video/webm', 'video/quicktime'];
-        const EKS_FOTO = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-        const EKS_VIDEO = ['mp4', 'webm', 'mov'];
+        // Hanya gambar JPG dan PNG. Video dan dokumen apa pun ditolak.
+        const TIPE_BOLEH = ['image/jpeg', 'image/png'];
+        const EKS_BOLEH = ['jpg', 'jpeg', 'png'];
 
         const ekstensi = (nama) => (nama.split('.').pop() || '').toLowerCase();
-        const jenisFile = (file) => {
-            const eks = ekstensi(file.name);
-            if (FOTO.includes(file.type) && EKS_FOTO.includes(eks)) return 'foto';
-            if (VIDEO.includes(file.type) && EKS_VIDEO.includes(eks)) return 'video';
-            return null;
-        };
+        const fileValid = (file) => TIPE_BOLEH.includes(file.type) && EKS_BOLEH.includes(ekstensi(file.name));
 
         return {
             sidebarOpen: false,
@@ -634,12 +579,11 @@
 
             fileUrl: null,
             fileName: '',
-            fileKind: '',
             fileSize: 0,
             fileError: '',
             dragging: false,
 
-            viewer: { open: false, src: '', kind: 'foto', title: '' },
+            viewer: { open: false, src: '', title: '' },
 
             get noResult() {
                 const q = this.search.toLowerCase().trim();
@@ -652,24 +596,16 @@
                 this.modal = true;
             },
 
-            // ===== Pemutar media =====
-            openViewer(src, kind, title) {
-                this.viewer = { open: true, src: src, kind: kind, title: title };
+            // ===== Perbesar foto =====
+            openViewer(src, title) {
+                this.viewer = { open: true, src: src, title: title };
             },
             closeViewer() {
                 this.viewer.open = false;
                 this.viewer.src = '';
             },
-            hoverPlay(el) {
-                const v = el.querySelector('video');
-                if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-            },
-            hoverStop(el) {
-                const v = el.querySelector('video');
-                if (v) { v.pause(); v.currentTime = 0.5; }
-            },
 
-            // ===== Foto / video fasilitas =====
+            // ===== Foto fasilitas =====
             onFile(e) {
                 const file = e.target.files && e.target.files[0];
                 this.fileError = '';
@@ -687,16 +623,14 @@
                 this.$refs.file.files = dt.files;
             },
             terapkan(file) {
-                const kind = jenisFile(file);
-                if (!kind) {
-                    this.fileError = 'File "' + file.name + '" ditolak. Hanya foto (JPG, PNG, WEBP, GIF) dan video (MP4, WEBM, MOV) yang boleh diunggah, dokumen tidak diperbolehkan.';
+                if (!fileValid(file)) {
+                    this.fileError = 'File "' + file.name + '" ditolak. Hanya gambar JPG, JPEG, dan PNG yang boleh diunggah. Video dan dokumen tidak diperbolehkan.';
                     this.clearFile(true);
                     return false;
                 }
                 if (this.fileUrl) URL.revokeObjectURL(this.fileUrl);
                 this.fileUrl = URL.createObjectURL(file);
                 this.fileName = file.name;
-                this.fileKind = kind;
                 this.fileSize = file.size;
                 return true;
             },
@@ -705,7 +639,6 @@
                 if (this.fileUrl) URL.revokeObjectURL(this.fileUrl);
                 this.fileUrl = null;
                 this.fileName = '';
-                this.fileKind = '';
                 this.fileSize = 0;
                 if (!keepError) this.fileError = '';
             },

@@ -375,6 +375,7 @@
             @endif
 
             <form action="{{ route('login') }}" method="POST" class="w-full space-y-3.5 stagger2"
+                  onsubmit="if (this.dataset.sent) { return false; } this.dataset.sent = '1';"
                   x-data="{ 
                       email: '{{ addslashes(old('email')) }}', 
                       password: '', 
@@ -630,5 +631,10 @@
 </div>
 </div>
 
+<script>
+    // Halaman yang dipulihkan dari cache tombol Back membawa token CSRF lama (penyebab 419).
+    // Muat ulang agar token baru dan form login tidak terkunci.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { location.reload(); } });
+</script>
 </body>
 </html>

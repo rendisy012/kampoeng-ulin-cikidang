@@ -392,7 +392,13 @@
 
     $icon = fn($name) => $icons[$name] ?? '';
 
-    // RESERVASI AKTIF & SUDAH BAYAR
+    // ------------------------------------------------------------------
+    // RESERVASI YANG MENGUNCI TANGGAL
+    // Hanya reservasi yang sudah LUNAS / CONFIRMED yang memblokir tanggal.
+    // (Harus sama dengan STATUS_TERKUNCI di VillaPublicController)
+    // ------------------------------------------------------------------
+    $statusTerkunci = ['confirmed', 'lunas', 'paid', 'settlement', 'approved', 'checked_in'];
+
     $activeReservations = \Illuminate\Support\Facades\DB::table('villa_reservations')
         ->where(function($query) use ($villa) {
             $query->where('villa_id', $villa->id);
@@ -408,16 +414,14 @@
                 }
             }
         })
-        ->where(function($query) {
-            $query->whereRaw('LOWER(status) IN (?, ?, ?, ?, ?)', [
-                'confirmed', 'checked_in', 'settlement', 'paid', 'approved'
-            ]);
-        })
+        ->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(status)'), $statusTerkunci)
         ->whereNotNull('check_in')
         ->whereNotNull('check_out')
         ->select('check_in', 'check_out')
         ->get();
 
+    // Tanggal terkunci = setiap MALAM menginap (check-in s/d sehari sebelum check-out).
+    // Hari check-out tidak ikut terkunci sehingga tamu baru boleh check-in di hari itu.
     $computedBookedDates = [];
     foreach ($activeReservations as $res) {
         try {

@@ -391,22 +391,34 @@
                 : (isset($reservations) ? $reservations : collect());
 
             $now = \Carbon\Carbon::now();
+            $today = $now->copy()->startOfDay();
 
-            // 1. TIKET AKTIF (Belum checkout jam 12:00)
-            $activeTickets = $userReservations->filter(function($res) use ($now) {
+            // BOOKING HANGUS: tanggal check-in sudah terlewat, tetapi tamu belum check-in
+            // (status belum checked_in / completed / checked_out dan belum dibatalkan)
+            $cekHangus = function($res) use ($today) {
+                $s = strtolower($res->status);
+                $sudahCheckin = in_array($s, ['checked_in', 'completed', 'checked_out']);
+                $sudahBatal   = in_array($s, ['cancelled', 'refunded', 'expire', 'deny', 'failed']);
+                $tglCheckin   = \Carbon\Carbon::parse($res->check_in)->startOfDay();
+
+                return !$sudahCheckin && !$sudahBatal && $tglCheckin->lt($today);
+            };
+
+            // 1. TIKET AKTIF (Belum checkout jam 12:00 DAN belum hangus)
+            $activeTickets = $userReservations->filter(function($res) use ($now, $cekHangus) {
                 $statusLower = strtolower($res->status);
                 $statusValid = in_array($statusLower, ['confirmed', 'success', 'settlement', 'paid', 'approved', 'checked_in', 'pending']);
                 $checkOutLimit = \Carbon\Carbon::parse($res->check_out)->setTime(12, 0, 0);
-                return $statusValid && $now->lte($checkOutLimit);
+                return $statusValid && $now->lte($checkOutLimit) && !$cekHangus($res);
             });
 
-            // 2. RIWAYAT PESANAN (Selesai, Batal, atau Sudah lewat jam 12:00)
-            $historyTickets = $userReservations->filter(function($item) use ($now) {
+            // 2. RIWAYAT PESANAN (Selesai, Batal, Hangus, atau Sudah lewat jam 12:00 checkout)
+            $historyTickets = $userReservations->filter(function($item) use ($now, $cekHangus) {
                 $statusLower = strtolower($item->status);
                 $isExplicitHistory = in_array($statusLower, ['completed', 'checked_out', 'cancelled', 'refunded', 'expire', 'deny', 'failed']);
                 $checkOutLimit = \Carbon\Carbon::parse($item->check_out)->setTime(12, 0, 0);
                 $isPastCheckout = $now->gt($checkOutLimit);
-                return $isExplicitHistory || $isPastCheckout;
+                return $isExplicitHistory || $isPastCheckout || $cekHangus($item);
             });
 
             // 3. DAFTAR ULASAN USER
@@ -727,6 +739,9 @@
                                 $statusLower = strtolower($item->status);
                                 $isCancelledOrRefunded = in_array($statusLower, ['cancelled', 'refunded']);
 
+                                // Booking hangus (check-in terlewat & belum check-in)
+                                $isHangus = $cekHangus($item);
+
                                 $infoBatal = $isCancelledOrRefunded && !empty($item->pembatalan) 
                                     ? (is_array($item->pembatalan) ? $item->pembatalan : json_decode($item->pembatalan, true)) 
                                     : null;
@@ -742,7 +757,11 @@
                                         <span class="text-[10px] text-[#8a5a44] block mt-0.5">{{ \Carbon\Carbon::parse($item->check_in)->translatedFormat('d M Y') }}</span>
                                     </div>
 
-                                    @if($isCancelledOrRefunded)
+                                    @if($isHangus)
+                                        <span class="bg-stone-200 text-stone-700 text-[9px] font-bold px-2 py-0.5 rounded-full border border-stone-300 uppercase shrink-0">
+                                            Hangus (Tidak Check-In)
+                                        </span>
+                                    @elseif($isCancelledOrRefunded)
                                         @if($isRefundSelesai)
                                             <span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full border border-emerald-300 uppercase shrink-0">
                                                 ✓ Refund 100%
@@ -762,7 +781,9 @@
                                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#4a1f10]/10">
                                     <span class="font-ticket font-bold text-[#4a1f10] text-sm">Rp {{ number_format($item->total_price ?? 0, 0, ',', '.') }}</span>
 
-                                    @if(!$isCancelledOrRefunded)
+                                    @if($isHangus)
+                                        <span class="text-[9px] text-[#8a5a44] italic">Hangus, tidak dapat diulas</span>
+                                    @elseif(!$isCancelledOrRefunded)
                                         @if($hasReviewed)
                                             <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
                                                 <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -1577,7 +1598,7 @@
                     <p class="relative font-bold">⚠️ Kebijakan Pengembalian Dana (Refund 100%):</p>
                     <p class="relative leading-relaxed">Pembatalan Anda memenuhi syarat (minimal 3 hari sebelum tanggal check-in). Dana akan dikembalikan penuh 100% ke rekening Anda dalam waktu <strong>maksimal 14 hari kerja</strong>.</p>
                 </div>
-
+                <!-- pop up -->
                 <form action="{{ route('user.reservasi.cancel', $reservation->id) }}" method="POST" class="space-y-3 text-xs">
                     @csrf
                     <div>

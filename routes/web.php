@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservasi/villa/{id}', [VillaPublicController::class, 'storeReservation'])->name('reservasi.store');
     Route::get('/reservasi/{id}/payment', [VillaPublicController::class, 'paymentPage'])->name('reservasi.payment');
     Route::post('/reservasi/{id}/payment', [VillaPublicController::class, 'processPayment'])->name('reservasi.processPayment');
+    
 
     //pusat layanan chet
     Route::post('/user/service/store', [App\Http\Controllers\user\ProfileController::class, 'storeServiceMessage'])->name('user.service.store');
